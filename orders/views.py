@@ -59,13 +59,9 @@ def order_create(request):
 def order_detail(request,pk):
     # get_object_or_404 on the tenant-scoped queryset -> another workshop's order is 404, not just hidden in UI.
     order=get_object_or_404(own_orders(request),pk=pk)
-    if request.method=="POST":
-        new=request.POST.get("status")
-        if new in Order.Status.values:
-            order.status=new
-            order.save(update_fields=["status","updated_at"])
-            return redirect("order-detail",pk=order.pk)
-    return render(request,"orders/order_detail.html",{"order":order,"statuses":Order.Status.choices})
+    # Detail is read-only: status changes happen in the edit form
+    # (order_update), together with the rest of the order information.
+    return render(request,"orders/order_detail.html",{"order":order})
 
 @login_required
 def order_update(request,pk):

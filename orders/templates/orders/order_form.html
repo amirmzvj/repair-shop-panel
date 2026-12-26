@@ -6,7 +6,7 @@
   <div class="form-head">
     <div>
       <h1>{% if is_edit %}ویرایش سفارش{% else %}ثبت سفارش جدید{% endif %}</h1>
-      <p>{% if is_edit %}اگر نام، شماره تماس، مدل گوشی، ایراد یا قیمت اشتباه تایپ شده، همین‌جا اصلاحش کنید.{% else %}سفارش به‌صورت خودکار برای {{ user.profile.workshop.name }} ثبت می‌شود.{% endif %}</p>
+      <p>{% if is_edit %}اگر نام، شماره تماس، مدل گوشی، ایراد یا قیمت اشتباه تایپ شده، همین‌جا اصلاحش کنید؛ تغییر وضعیت سفارش هم در همین فرم انجام می‌شود.{% else %}سفارش به‌صورت خودکار برای {{ user.profile.workshop.name }} ثبت می‌شود.{% endif %}</p>
     </div>
     <span class="form-icon" aria-hidden="true">{% if is_edit %}✎{% else %}＋{% endif %}</span>
   </div>

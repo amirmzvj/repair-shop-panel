@@ -130,14 +130,23 @@ class TenantIsolationTests(TestCase):
     def test_edit_order_form_prefilled_and_buttons(self):
         self.o1.estimated_cost=1800000; self.o1.save(update_fields=["estimated_cost"])
         self.client.force_login(self.u1)
+        # No external edit button on the list cards: editing starts only
+        # from «ویرایش اطلاعات» inside the order detail page.
         r=self.client.get(reverse("order-list"))
-        self.assertContains(r,reverse("order-update",args=[self.o1.pk]))
-        self.assertContains(r,"ویرایش")
+        self.assertNotContains(r,reverse("order-update",args=[self.o1.pk]))
+        self.assertNotContains(r,"✎ ویرایش")
         r=self.client.get(reverse("order-detail",args=[self.o1.pk]))
         self.assertContains(r,"ویرایش اطلاعات")
         self.assertContains(r,reverse("order-update",args=[self.o1.pk]))
+        # No separate status-change UI on the detail page.
+        self.assertNotContains(r,"تغییر وضعیت")
+        self.assertNotContains(r,"ذخیره وضعیت")
+        self.assertNotContains(r,'name="status"')
         r=self.client.get(reverse("order-update",args=[self.o1.pk]))
         self.assertContains(r,"ویرایش سفارش")
+        # Status is changed inside this same edit form.
+        self.assertContains(r,'name="status"')
+        self.assertContains(r,'value="received" selected')
         self.assertContains(r,'value="علی رضایی"')
         self.assertContains(r,'value="09120000001"')
         self.assertContains(r,'value="Galaxy A54"')
@@ -164,6 +173,13 @@ class TenantIsolationTests(TestCase):
         self.assertEqual(self.o1.estimated_cost,3200000)
         self.assertEqual(self.o1.status,"ready")
         self.assertEqual(self.o1.workshop,self.w1)
+    def test_detail_post_does_not_change_status(self):
+        # Status changes only via the edit form; posting status to the
+        # detail page itself must have no effect.
+        self.client.force_login(self.u1)
+        r=self.client.post(reverse("order-detail",args=[self.o1.pk]),{"status":"ready"})
+        self.assertEqual(r.status_code,200)
+        self.o1.refresh_from_db(); self.assertEqual(self.o1.status,"received")
     def test_edit_other_workshop_order_is_404_get_and_post(self):
         self.client.force_login(self.u1)
         r=self.client.get(reverse("order-update",args=[self.o2.pk]))

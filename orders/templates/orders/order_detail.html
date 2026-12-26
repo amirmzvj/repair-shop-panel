@@ -5,6 +5,5 @@
 <div class="kv"><span>مدل گوشی</span><b dir="ltr" style="text-align:right">{{order.device}}</b></div>
 <div class="kv"><span>ایراد</span><b>{{order.issue}}</b></div>
 <div class="kv"><span>هزینه تقریبی</span><b>{{order.estimated_cost|toman}} تومان</b></div>
-<h3>تغییر وضعیت</h3><form method="post">{% csrf_token %}<div class="status-grid">{% for v,l in statuses %}<label><input type="radio" name="status" value="{{v}}" {% if order.status == v %}checked{% endif %} hidden><span class="status-btn {% if order.status == v %}on{% endif %}" style="display:block;text-align:center">{{l}}</span></label>{% endfor %}</div><button class="save">ذخیره وضعیت</button></form></section>
-<script>document.querySelectorAll('input[name=status]').forEach(r=>r.addEventListener('change',()=>{document.querySelectorAll('.status-btn').forEach(b=>b.classList.remove('on'));r.nextElementSibling.classList.add('on')}))</script>
+</section>
 {% endblock %}
