@@ -33,6 +33,51 @@ class TenantIsolationTests(TestCase):
         self.assertContains(r,"علی رضایی")
         r=self.client.get(reverse("order-list"),{"status":"ready"})
         self.assertNotContains(r,"علی رضایی")
+    def test_name_search_matches_token_start_only(self):
+        # Amir's example: «ر» finds رضازاده (surname starts with ر) but
+        # must not find مریم کریمی, where ر is only in the middle.
+        Order.objects.create(workshop=self.w1,customer_name="علی رضازاده",customer_phone="09120000011",device="Galaxy A54",issue="صفحه")
+        Order.objects.create(workshop=self.w1,customer_name="مریم کریمی",customer_phone="09120000012",device="iPhone 13",issue="باتری")
+        Order.objects.create(workshop=self.w1,customer_name="رضا احمدی",customer_phone="09120000013",device="Redmi 12",issue="شارژ")
+        self.client.force_login(self.u1)
+        r=self.client.get(reverse("order-list"),{"q":"ر","partial":"1"})
+        self.assertContains(r,"علی رضازاده")
+        self.assertContains(r,"رضا احمدی")
+        self.assertNotContains(r,"مریم کریمی")
+        # Surname start works, middle-of-surname does not.
+        r=self.client.get(reverse("order-list"),{"q":"کر","partial":"1"})
+        self.assertContains(r,"مریم کریمی")
+        r=self.client.get(reverse("order-list"),{"q":"ریمی","partial":"1"})
+        self.assertNotContains(r,"مریم کریمی")
+        r=self.client.get(reverse("order-list"),{"q":"ریم","partial":"1"})
+        self.assertNotContains(r,"مریم کریمی")
+        # First-name start works.
+        r=self.client.get(reverse("order-list"),{"q":"مری","partial":"1"})
+        self.assertContains(r,"مریم کریمی")
+    def test_name_search_persian_normalisation_and_zwnj(self):
+        Order.objects.create(workshop=self.w1,customer_name="علی رضا‌زاده",customer_phone="09120000014",device="Galaxy A54",issue="صفحه")
+        Order.objects.create(workshop=self.w1,customer_name="مریم کریمی",customer_phone="09120000015",device="iPhone 13",issue="باتری")
+        self.client.force_login(self.u1)
+        # Arabic ك/ي spelling still finds کریمی from its start.
+        r=self.client.get(reverse("order-list"),{"q":"كري","partial":"1"})
+        self.assertContains(r,"مریم کریمی")
+        # Joined spelling finds the ZWNJ surname; second part start too.
+        for q in ("رضازاده","رضا زاده","زاده","ز"):
+            r=self.client.get(reverse("order-list"),{"q":q,"partial":"1"})
+            self.assertContains(r,"علی رضا‌زاده",msg_prefix=q)
+        # But a middle fragment still does not.
+        r=self.client.get(reverse("order-list"),{"q":"ضاز","partial":"1"})
+        self.assertNotContains(r,"علی رضا‌زاده")
+    def test_device_and_phone_search_still_sensible(self):
+        self.client.force_login(self.u1)
+        # Device token prefix, not buried letters.
+        r=self.client.get(reverse("order-list"),{"q":"gal","partial":"1"})
+        self.assertContains(r,"علی رضایی")
+        r=self.client.get(reverse("order-list"),{"q":"alaxy","partial":"1"})
+        self.assertNotContains(r,"علی رضایی")
+        # Partial phone (last digits) still works.
+        r=self.client.get(reverse("order-list"),{"q":"000001","partial":"1"})
+        self.assertContains(r,"علی رضایی")
     def test_dashboard_shows_delivered_count(self):
         Order.objects.create(workshop=self.w1,customer_name="رضا کریمی",customer_phone="09120000003",device="Redmi Note 12",issue="تعویض صفحه",status=Order.Status.DELIVERED)
         Order.objects.create(workshop=self.w2,customer_name="مشتری دیگر",customer_phone="09120000004",device="Galaxy S22",issue="باتری",status=Order.Status.DELIVERED)
