@@ -39,50 +39,11 @@ class TenantIsolationTests(TestCase):
         self.client.force_login(self.u1)
         r=self.client.get(reverse("order-list"))
         self.assertContains(r,"<b>۱</b><span>تحویل‌شده</span>",html=True)
-    def test_create_order_assigns_logged_in_users_workshop(self):
-        self.client.force_login(self.u1)
-        r=self.client.post(reverse("order-create"),{
-            "customer_name":"  مریم   احمدی ",
-            "customer_phone":"۰۹۱۲ ۳۴۵ ۶۷۸۹",
-            "device":"iPhone 14",
-            "issue":"تعویض باتری",
-            "estimated_cost":"2500000",
-            "status":"repairing",
-            # Forged tenant id must be ignored by the backend.
-            "workshop":str(self.w2.pk),
-        })
-        order=Order.objects.get(customer_phone="09123456789")
-        self.assertRedirects(r,reverse("order-detail",args=[order.pk]))
-        self.assertEqual(order.workshop,self.w1)
-        self.assertEqual(order.customer_name,"مریم احمدی")
-        self.assertEqual(order.status,"repairing")
-    def test_create_order_validation(self):
-        self.client.force_login(self.u1)
-        before=Order.objects.count()
-        r=self.client.post(reverse("order-create"),{
-            "customer_name":"مشتری تست",
-            "customer_phone":"12345",
-            "device":"Galaxy S23",
-            "issue":"شارژ نمی‌شود",
-            "estimated_cost":"-1000",
-            "status":"received",
-        })
-        self.assertEqual(r.status_code,200)
-        self.assertContains(r,"شماره موبایل معتبر وارد کنید")
-        self.assertEqual(Order.objects.count(),before)
-    def test_create_order_page_and_button(self):
-        self.client.force_login(self.u1)
-        r=self.client.get(reverse("order-list"))
-        self.assertContains(r,"سفارش جدید")
-        self.assertContains(r,reverse("order-create"))
-        r=self.client.get(reverse("order-create"))
-        self.assertContains(r,"ثبت سفارش جدید")
-        self.assertContains(r,"نام مشتری")
-        self.assertNotContains(r,'name="workshop"')
-    def test_create_order_login_required(self):
-        r=self.client.get(reverse("order-create"))
-        self.assertEqual(r.status_code,302)
-        self.assertIn(reverse("login"),r.url)
+        # All-orders stats card is a clickable filter that clears status.
+        self.assertContains(r,'class="stat on" data-status=""')
+        r=self.client.get(reverse("order-list"),{"status":"ready"})
+        self.assertContains(r,'class="stat " data-status=""')
+        self.assertContains(r,'class="stat on" data-status="ready"')
     def test_live_search_partial_returns_only_cards(self):
         Order.objects.create(workshop=self.w1,customer_name="زهرا احمدی",customer_phone="09120000005",device="Galaxy A55",issue="باتری")
         self.client.force_login(self.u1)
@@ -133,6 +94,8 @@ class TenantIsolationTests(TestCase):
         self.client.force_login(self.u1)
         r=self.client.get(reverse("order-list"))
         self.assertNotContains(r,"ویرایش")
+        self.assertNotContains(r,"سفارش جدید")
+        self.assertNotContains(r,"/orders/new/")
         self.assertNotContains(r,f"/orders/{self.o1.pk}/edit/")
         r=self.client.get(reverse("order-detail",args=[self.o1.pk]))
         self.assertContains(r,"تغییر وضعیت")
@@ -140,6 +103,10 @@ class TenantIsolationTests(TestCase):
         self.assertContains(r,'name="status"')
         self.assertContains(r,'value="received" selected')
         self.assertNotContains(r,"ویرایش")
+        r=self.client.get("/orders/new/")
+        self.assertEqual(r.status_code,404)
+        r=self.client.post("/orders/new/",{"customer_name":"x"})
+        self.assertEqual(r.status_code,404)
         r=self.client.get(f"/orders/{self.o1.pk}/edit/")
         self.assertEqual(r.status_code,404)
         r=self.client.post(f"/orders/{self.o1.pk}/edit/",{"status":"ready"})

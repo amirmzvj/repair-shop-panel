@@ -5,7 +5,7 @@
   var input = document.getElementById("order-search");
   var clearButton = document.getElementById("clear-search");
   var results = document.getElementById("order-results");
-  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip[data-status]"));
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip[data-status], .stat[data-status]"));
   if (!form || !input || !results) return;
 
   var status = form.dataset.status || "";
@@ -100,7 +100,8 @@
     });
   }
 
-  // Status chips filter live too, preserving whatever is typed in search.
+  // Status chips and stats cards filter live too (the "all orders" card
+  // clears the status), preserving whatever is typed in search.
   chips.forEach(function (chip) {
     chip.addEventListener("click", function (event) {
       event.preventDefault();
