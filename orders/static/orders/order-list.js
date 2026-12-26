@@ -43,6 +43,12 @@
 
     results.classList.add("is-loading");
     results.setAttribute("aria-busy", "true");
+    if (!results.querySelector(".skeleton-card")) {
+      var sk = document.createElement("div");
+      sk.className = "skeleton-wrap"; sk.setAttribute("aria-hidden", "true");
+      sk.innerHTML = '<div class="skeleton-card"><i></i><b></b><span></span></div><div class="skeleton-card"><i></i><b></b><span></span></div>';
+      results.prepend(sk);
+    }
 
     fetch(buildUrl(true), {
       headers: { "X-Live-Search": "1" },
@@ -62,9 +68,7 @@
       .catch(function (error) {
         if (error && error.name === "AbortError") return;
         if (seq !== requestSeq) return;
-        // Network/server hiccup: fall back to the plain form submit so the
-        // user still gets correct (backend-filtered) results.
-        form.submit();
+        results.innerHTML = '<div class="empty error-state" role="alert"><div class="empty-title">ارتباط برقرار نشد</div><p>جستجو انجام نشد؛ اتصال را بررسی کن و دوباره تلاش کن.</p><button type="button" class="empty-clear" data-retry-search>تلاش دوباره</button></div>';
       })
       .finally(function () {
         if (seq !== requestSeq) return;
@@ -116,6 +120,13 @@
     event.preventDefault();
     window.clearTimeout(debounceTimer);
     runSearch();
+  });
+
+  results.addEventListener("click", function (event) {
+    if (event.target.closest("[data-clear-filters]")) {
+      input.value = ""; status = ""; syncClearButton(); syncChips(); runSearch(); input.focus();
+    }
+    if (event.target.closest("[data-retry-search]")) runSearch();
   });
 
   syncClearButton();
