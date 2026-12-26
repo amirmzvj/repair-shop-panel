@@ -83,6 +83,50 @@ class TenantIsolationTests(TestCase):
         r=self.client.get(reverse("order-create"))
         self.assertEqual(r.status_code,302)
         self.assertIn(reverse("login"),r.url)
+    def test_live_search_partial_returns_only_cards(self):
+        Order.objects.create(workshop=self.w1,customer_name="زهرا احمدی",customer_phone="09120000005",device="Galaxy A55",issue="باتری")
+        self.client.force_login(self.u1)
+        r=self.client.get(reverse("order-list"),{"q":"زهرا","partial":"1"})
+        self.assertContains(r,"زهرا احمدی")
+        self.assertNotContains(r,"علی رضایی")
+        # Fragment only: no full page chrome, JS swaps this into the list.
+        self.assertNotContains(r,"سفارش‌های امروز")
+        self.assertNotContains(r,"<html")
+    def test_live_search_clearing_query_restores_all_own_orders(self):
+        # The reported bug: deleting the search text must bring everyone
+        # back without pressing the search button (empty q = all own orders).
+        Order.objects.create(workshop=self.w1,customer_name="زهرا احمدی",customer_phone="09120000005",device="Galaxy A55",issue="باتری")
+        self.client.force_login(self.u1)
+        r=self.client.get(reverse("order-list"),{"q":"","partial":"1"},HTTP_X_LIVE_SEARCH="1")
+        self.assertContains(r,"زهرا احمدی")
+        self.assertContains(r,"علی رضایی")
+        self.assertNotContains(r,"سارا محمدی")
+    def test_live_search_keeps_status_filter_and_isolation(self):
+        Order.objects.create(workshop=self.w1,customer_name="زهرا آماده",customer_phone="09120000006",device="iPhone 12",issue="صفحه",status=Order.Status.READY)
+        Order.objects.create(workshop=self.w2,customer_name="زهرا دیگر",customer_phone="09120000007",device="iPhone 12",issue="صفحه",status=Order.Status.READY)
+        self.client.force_login(self.u1)
+        r=self.client.get(reverse("order-list"),{"q":"زهرا","status":"ready","partial":"1"})
+        self.assertContains(r,"زهرا آماده")
+        self.assertNotContains(r,"زهرا دیگر")
+        r=self.client.get(reverse("order-list"),{"q":"زهرا","status":"received","partial":"1"})
+        self.assertNotContains(r,"زهرا آماده")
+    def test_live_search_persian_digits_phone(self):
+        self.client.force_login(self.u1)
+        r=self.client.get(reverse("order-list"),{"q":"۰۹۱۲۰۰۰۰۰۰۱","partial":"1"})
+        self.assertContains(r,"علی رضایی")
+    def test_list_page_wires_live_search(self):
+        self.client.force_login(self.u1)
+        r=self.client.get(reverse("order-list"))
+        self.assertContains(r,"data-live-search")
+        self.assertContains(r,'id="order-search"')
+        self.assertContains(r,'id="clear-search"')
+        self.assertContains(r,'id="order-results"')
+        self.assertContains(r,"orders/order-list.js")
+        self.assertContains(r,'data-status="ready"')
+    def test_live_search_login_required(self):
+        r=self.client.get(reverse("order-list"),{"partial":"1"})
+        self.assertEqual(r.status_code,302)
+        self.assertIn(reverse("login"),r.url)
     def test_login_required(self):
         r=self.client.get(reverse("order-list"))
         self.assertEqual(r.status_code,302)
