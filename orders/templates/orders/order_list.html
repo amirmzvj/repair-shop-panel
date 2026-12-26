@@ -1,12 +1,12 @@
 {% extends "orders/base.html" %}{% load fa static %}{% block title %}سفارش‌ها{% endblock %}{% block content %}
-<section class="hero"><div class="hero-top"><div><h1>سفارش‌های امروز</h1><p>فقط سفارش‌های {{ user.profile.workshop.name }} را می‌بینی؛ این محدودیت در بک‌اند اعمال می‌شود.</p></div><a class="new-order" href="{% url 'order-create' %}"><span aria-hidden="true">＋</span> سفارش جدید</a></div>
+<section class="hero bench" aria-label="میز کار تعمیرگاه"><div class="bench-tools" aria-hidden="true"><span>🪛</span><span>🔩</span><span>📱</span><span>🔋</span></div><div class="hero-top"><div><h1>سفارش‌های امروز</h1><p>فقط سفارش‌های {{ user.profile.workshop.name }} را می‌بینی؛ این محدودیت در بک‌اند اعمال می‌شود.</p></div><a class="new-order" href="{% url 'order-create' %}"><span aria-hidden="true">＋</span> سفارش جدید</a></div>
 <div class="stats">
 <div class="stat"><b>{{ total|fa }}</b><span>همه سفارش‌ها</span></div>
-<div class="stat"><b>{{ counts.received|default:0|fa }}</b><span>دریافت‌شده</span></div>
-<div class="stat"><b>{{ counts.repairing|default:0|fa }}</b><span>در حال تعمیر</span></div>
-<div class="stat"><b>{{ counts.ready|default:0|fa }}</b><span>آماده تحویل</span></div>
-<div class="stat"><b>{{ counts.delivered|default:0|fa }}</b><span>تحویل‌شده</span></div>
-</div></section>
+<a class="stat" href="?status=received" aria-label="فیلتر وضعیت"><b>{{ counts.received|default:0|fa }}</b><span>دریافت‌شده</span></a>
+<a class="stat" href="?status=repairing" aria-label="فیلتر وضعیت"><b>{{ counts.repairing|default:0|fa }}</b><span>در حال تعمیر</span></a>
+<a class="stat" href="?status=ready" aria-label="فیلتر وضعیت"><b>{{ counts.ready|default:0|fa }}</b><span>آماده تحویل</span></a>
+<a class="stat" href="?status=delivered" aria-label="فیلتر وضعیت"><b>{{ counts.delivered|default:0|fa }}</b><span>تحویل‌شده</span></a>
+</div><div class="pipeline" role="img" aria-label="مسیر تعمیر: دریافت‌شده، در حال تعمیر، آماده تحویل، تحویل‌شده"><span class="stage received">📥 دریافت</span><i></i><span class="stage repairing">🪛 روی میز تعمیر</span><i></i><span class="stage ready">✅ آماده تحویل</span><i></i><span class="stage delivered">🤝 تحویل‌شده</span></div>{% if ready %}<p class="ready-alert">🔔 {{ ready|fa }} گوشی آماده تحویل منتظر مشتری است.</p>{% endif %}</section>
 <form class="search" method="get" data-live-search data-status="{{ status }}" role="search">
 <div class="search-box">
 <input id="order-search" type="search" name="q" value="{{ q }}" placeholder="جستجو: نام مشتری، شماره تماس یا مدل گوشی…" autocomplete="off" aria-label="جستجوی سفارش‌ها">

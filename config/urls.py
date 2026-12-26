@@ -3,6 +3,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 from orders import views
 urlpatterns=[
+ path("healthz/",views.healthz,name="healthz"),
  path("admin/",admin.site.urls),
  path("",views.order_list,name="order-list"),
  path("orders/new/",views.order_create,name="order-create"),

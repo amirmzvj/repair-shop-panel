@@ -177,3 +177,12 @@ class TenantIsolationTests(TestCase):
     def test_login_required(self):
         r=self.client.get(reverse("order-list"))
         self.assertEqual(r.status_code,302)
+
+class SkillsPassTests(TestCase):
+    def test_security_headers_and_noindex(self):
+        r=self.client.get(reverse("login"))
+        self.assertIn("default-src 'self'",r.headers.get("Content-Security-Policy",""))
+        self.assertEqual(r.headers.get("X-Frame-Options"),"DENY")
+        self.assertContains(r,'name="robots" content="noindex,nofollow"')
+    def test_healthz(self):
+        r=self.client.get(reverse("healthz")); self.assertEqual(r.status_code,200); self.assertEqual(r.json()["status"],"ok")

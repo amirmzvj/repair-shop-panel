@@ -1,12 +1,13 @@
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q, Count
+from django.db.models import Q, Count, Sum
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import OrderCreateForm
 from .models import Order
 
 def own_orders(request):
     # Backend tenant isolation: every query starts from the logged-in user's workshop.
-    return Order.objects.filter(workshop=request.user.profile.workshop)
+    return Order.objects.select_related("workshop").filter(workshop=request.user.profile.workshop)
 
 _DIGITS=str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩","01234567890123456789")
 
@@ -39,7 +40,7 @@ def order_list(request):
     if request.GET.get("partial")=="1" or request.headers.get("X-Live-Search")=="1":
         return render(request,"orders/_order_cards.html",{"orders":orders})
     counts={row["status"]:row["n"] for row in own_orders(request).values("status").annotate(n=Count("id"))}
-    return render(request,"orders/order_list.html",{"orders":orders,"q":q,"status":status,"statuses":Order.Status.choices,"counts":counts,"total":sum(counts.values())})
+    return render(request,"orders/order_list.html",{"orders":orders,"q":q,"status":status,"statuses":Order.Status.choices,"counts":counts,"total":sum(counts.values()),"ready":counts.get("ready",0),"active":sum(counts.get(k,0) for k in ("received","repairing","ready")),"pipeline_total":max(sum(counts.values()),1)})
 
 @login_required
 def order_create(request):
@@ -71,3 +72,7 @@ def order_detail(request,pk):
             return redirect("order-detail",pk=order.pk)
         error="وضعیت معتبر انتخاب کنید."
     return render(request,"orders/order_detail.html",{"order":order,"statuses":Order.Status.choices,"error":error})
+
+
+def healthz(request):
+    return JsonResponse({"status":"ok"})
