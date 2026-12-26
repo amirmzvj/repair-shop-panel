@@ -8,16 +8,10 @@ function applyTheme(light){document.documentElement.dataset.theme=light?'light':
 try{applyTheme(localStorage.getItem('repair-theme')==='light'||(!localStorage.getItem('repair-theme')&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches));}catch(e){}
 if(tt){tt.addEventListener('click',function(){var light=document.documentElement.dataset.theme!=='light';applyTheme(light);try{localStorage.setItem('repair-theme',light?'light':'dark');}catch(e){}});}
 })();
-/* v14: accent personalization, workshop spark particles, scene tilt, magnetic CTA, haptic save */
+/* v14/v15: workshop spark particles, scene tilt, magnetic CTA, haptic save */
 (function(){"use strict";
 var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var fine=window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches;
-/* personalization: curated accent presets, persisted */
-var swatches=document.querySelectorAll('.swatch[data-accent]');
-function applyAccent(name){if(name&&name!=='amber')document.documentElement.dataset.accent=name;else delete document.documentElement.dataset.accent;
-swatches.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.accent===(name||'amber')));});}
-try{applyAccent(localStorage.getItem('repair-accent')||'amber');}catch(e){applyAccent('amber');}
-swatches.forEach(function(b){b.addEventListener('click',function(){applyAccent(b.dataset.accent);try{localStorage.setItem('repair-accent',b.dataset.accent);}catch(e){}});});
 /* particles: tiny workshop sparks in hero only, capped, paused when hidden */
 var cv=document.querySelector('canvas.sparks');
 if(cv&&!reduced&&cv.getContext){var ctx=cv.getContext('2d'),W=0,H=0,parts=[],raf=0,running=true;

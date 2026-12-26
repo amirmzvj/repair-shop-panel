@@ -268,7 +268,25 @@ class SpecialSkillsV14Tests(TestCase):
         r=self.client.get(reverse("order-list"))
         self.assertContains(r,'class="sparks"'); self.assertContains(r,'class="giant-title"')
         self.assertContains(r,'data-tilt'); self.assertContains(r,'class="magnetic"')
-        self.assertContains(r,'class="accent-picker"'); self.assertContains(r,'data-accent="sky"')
+        self.assertNotContains(r,'class="accent-picker"'); self.assertNotContains(r,'data-accent')
+        self.assertNotContains(r,"سفارش جدید"); self.assertNotContains(r,"ویرایش")
+        r=self.client.get(reverse("order-list")+"?q=ر&partial=1")
+        self.assertNotContains(r,"مریم کریمی")
+
+class CleanerHeaderRealisticBenchV15Tests(TestCase):
+    def setUp(self):
+        from django.contrib.auth.models import User
+        from .models import Workshop,Profile,Order
+        w=Workshop.objects.create(name="تعمیرگاه آریا"); u=User.objects.create_user("aria6",password="x")
+        Profile.objects.create(user=u,workshop=w)
+        Order.objects.create(workshop=w,customer_name="مریم کریمی",customer_phone="09120000002",device="Galaxy A54",issue="صفحه",status=Order.Status.READY)
+        self.client.force_login(u)
+    def test_no_accent_controls_or_backend_note_and_richer_scene(self):
+        r=self.client.get(reverse("order-list"))
+        self.assertNotContains(r,"accent-picker"); self.assertNotContains(r,"data-accent")
+        self.assertNotContains(r,"فقط سفارش‌های"); self.assertNotContains(r,"این محدودیت در بک‌اند اعمال می‌شود")
+        for marker in ('id="wbMicroscope"','id="wbOpenedPhone"','id="wbSolderStation"','id="wbMultimeter"'):
+            self.assertContains(r,marker)
         self.assertNotContains(r,"سفارش جدید"); self.assertNotContains(r,"ویرایش")
         r=self.client.get(reverse("order-list")+"?q=ر&partial=1")
         self.assertNotContains(r,"مریم کریمی")
