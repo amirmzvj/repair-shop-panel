@@ -290,3 +290,51 @@ class CleanerHeaderRealisticBenchV15Tests(TestCase):
         self.assertNotContains(r,"سفارش جدید"); self.assertNotContains(r,"ویرایش")
         r=self.client.get(reverse("order-list")+"?q=ر&partial=1")
         self.assertNotContains(r,"مریم کریمی")
+
+
+class EngineeringSkillsV16Tests(TestCase):
+    def setUp(self):
+        from django.contrib.auth.models import User
+        from django.core.cache import cache
+        from .models import Workshop,Profile,Order
+        cache.clear()
+        w=Workshop.objects.create(name="تعمیرگاه آریا"); u=User.objects.create_user("aria7",password="<redacted>")
+        Profile.objects.create(user=u,workshop=w)
+        self.order=Order.objects.create(workshop=w,customer_name="مریم کریمی",customer_phone="09120000002",device="Galaxy A54",issue="صفحه",status=Order.Status.READY)
+        self.client.force_login(u)
+    def test_status_change_audited_and_counts_cache_invalidated(self):
+        r=self.client.get(reverse("order-list"))
+        self.assertEqual(r.context["counts"].get("ready"),1)
+        with self.assertLogs("orders.audit",level="INFO") as logs:
+            self.client.post(reverse("order-detail",args=[self.order.pk]),{"status":"delivered"})
+        self.assertTrue(any("status_change" in line and "ready->delivered" in line for line in logs.output))
+        self.assertFalse(any("مریم" in line or "0912" in line for line in logs.output))
+        r=self.client.get(reverse("order-list"))
+        self.assertEqual(r.context["counts"].get("delivered"),1)
+        self.assertNotIn("ready",r.context["counts"])
+    def test_backup_command_creates_verified_sqlite(self):
+        import sqlite3, tempfile
+        from pathlib import Path
+        from django.core.management import call_command
+        with tempfile.TemporaryDirectory() as tmp:
+            # Test DB is in-memory; point the command at a real temp file DB.
+            from django.conf import settings
+            from django.test import override_settings
+            src=Path(tmp)/"src.sqlite3"
+            c=sqlite3.connect(src); c.execute("CREATE TABLE t (id INTEGER)"); c.commit(); c.close()
+            dbs={k:dict(v) for k,v in settings.DATABASES.items()}; dbs["default"]["NAME"]=str(src)
+            with override_settings(DATABASES=dbs):
+                call_command("backup_db",output=tmp,keep=3)
+            files=list(Path(tmp).glob("db-*.sqlite3"))
+            self.assertEqual(len(files),1)
+            conn=sqlite3.connect(files[0])
+            try:
+                self.assertEqual(conn.execute("PRAGMA integrity_check").fetchone()[0],"ok")
+            finally:
+                conn.close()
+    def test_spec_preserved_no_create_edit_or_color_controls(self):
+        r=self.client.get(reverse("order-list"))
+        self.assertNotContains(r,"سفارش جدید"); self.assertNotContains(r,"ویرایش")
+        self.assertNotContains(r,"accent-picker"); self.assertNotContains(r,"فقط سفارش‌های")
+        r=self.client.get(reverse("order-list")+"?q=ر&partial=1")
+        self.assertNotContains(r,"مریم کریمی")

@@ -1,4 +1,8 @@
+import logging
 from django.contrib.auth.decorators import login_required
+from django.core.cache import cache
+
+audit_log = logging.getLogger("orders.audit")
 from django.db.models import Count
 import re
 import unicodedata
@@ -11,7 +15,7 @@ def own_orders(request):
     return Order.objects.select_related("workshop").filter(workshop=request.user.profile.workshop)
 
 _DIGITS=str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩","01234567890123456789")
-_FA_CHARS=str.maketrans({"ي":"ی","ى":"ی","ك":"ک","ة":"ه","ؤ":"و","إ":"ا","أ":"ا","آ":"ا","ٱ":"ا","ۀ":"ه","ؤ":"و"})
+_FA_CHARS=str.maketrans({"ي":"ی","ى":"ی","ك":"ک","ة":"ه","ؤ":"و","إ":"ا","أ":"ا","آ":"ا","ٱ":"ا","ۀ":"ه"})
 
 def _normalize_fa(text):
     """Normalise Persian/Arabic spelling for search comparisons.
@@ -116,7 +120,13 @@ def order_list(request):
     # which is what restores the list when the user deletes the search text.
     if request.GET.get("partial")=="1" or request.headers.get("X-Live-Search")=="1":
         return render(request,"orders/_order_cards.html",{"orders":orders})
-    counts={row["status"]:row["n"] for row in own_orders(request).values("status").annotate(n=Count("id"))}
+    # Per-workshop cached aggregate (privacy-safe local analytics: counts only,
+    # no third-party tracker). Invalidated whenever a status changes.
+    cache_key=f"order-counts:{request.user.profile.workshop_id}"
+    counts=cache.get(cache_key)
+    if counts is None:
+        counts={row["status"]:row["n"] for row in own_orders(request).values("status").annotate(n=Count("id"))}
+        cache.set(cache_key,counts,60)
     return render(request,"orders/order_list.html",{"orders":orders,"q":q,"status":status,"statuses":Order.Status.choices,"counts":counts,"total":sum(counts.values()),"ready":counts.get("ready",0),"active":sum(counts.get(k,0) for k in ("received","repairing","ready")),"pipeline_total":max(sum(counts.values()),1)})
 
 @login_required
@@ -130,8 +140,13 @@ def order_detail(request,pk):
         # fields (name, phone, cost, workshop...) are ignored entirely.
         status=request.POST.get("status","").strip()
         if status in Order.Status.values:
+            old_status=order.status
             order.status=status
             order.save(update_fields=["status","updated_at"])
+            cache.delete(f"order-counts:{order.workshop_id}")
+            # Audit trail: ids + transition only, never customer name/phone.
+            audit_log.info("status_change workshop=%s order=%s user=%s %s->%s",
+                           order.workshop_id,order.pk,request.user.pk,old_status,status)
             return redirect("order-detail",pk=order.pk)
         error="وضعیت معتبر انتخاب کنید."
     return render(request,"orders/order_detail.html",{"order":order,"statuses":Order.Status.choices,"error":error})
