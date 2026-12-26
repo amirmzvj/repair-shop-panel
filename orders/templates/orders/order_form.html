@@ -1,0 +1,66 @@
+{% extends "orders/base.html" %}
+{% block title %}ثبت سفارش جدید{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'order-list' %}">→ بازگشت به سفارش‌ها</a>
+<section class="panel form-panel">
+  <div class="form-head">
+    <div>
+      <h1>ثبت سفارش جدید</h1>
+      <p>سفارش به‌صورت خودکار برای {{ user.profile.workshop.name }} ثبت می‌شود.</p>
+    </div>
+    <span class="form-icon" aria-hidden="true">＋</span>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="err" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="{{ form.customer_name.id_for_label }}">{{ form.customer_name.label }} <span class="required">*</span></label>
+        {{ form.customer_name }}
+        {% for error in form.customer_name.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.customer_phone.id_for_label }}">{{ form.customer_phone.label }} <span class="required">*</span></label>
+        {{ form.customer_phone }}
+        <small>{{ form.customer_phone.help_text }}</small>
+        {% for error in form.customer_phone.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.device.id_for_label }}">{{ form.device.label }} <span class="required">*</span></label>
+        {{ form.device }}
+        {% for error in form.device.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.estimated_cost.id_for_label }}">{{ form.estimated_cost.label }}</label>
+        {{ form.estimated_cost }}
+        <small>{{ form.estimated_cost.help_text }}</small>
+        {% for error in form.estimated_cost.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+
+      <div class="field field-wide">
+        <label for="{{ form.issue.id_for_label }}">{{ form.issue.label }} <span class="required">*</span></label>
+        {{ form.issue }}
+        {% for error in form.issue.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+
+      <div class="field field-wide">
+        <label for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+        {{ form.status }}
+        {% for error in form.status.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="save" type="submit">ثبت سفارش</button>
+      <a class="cancel" href="{% url 'order-list' %}">انصراف</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

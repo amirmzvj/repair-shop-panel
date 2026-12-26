@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q, Count
 from django.shortcuts import get_object_or_404, redirect, render
+from .forms import OrderCreateForm
 from .models import Order
 
 def own_orders(request):
@@ -18,6 +19,20 @@ def order_list(request):
         orders=orders.filter(status=status)
     counts={row["status"]:row["n"] for row in own_orders(request).values("status").annotate(n=Count("id"))}
     return render(request,"orders/order_list.html",{"orders":orders,"q":q,"status":status,"statuses":Order.Status.choices,"counts":counts,"total":sum(counts.values())})
+
+@login_required
+def order_create(request):
+    if request.method=="POST":
+        form=OrderCreateForm(request.POST)
+        if form.is_valid():
+            order=form.save(commit=False)
+            # Backend tenant assignment: never trust a workshop id from POST.
+            order.workshop=request.user.profile.workshop
+            order.save()
+            return redirect("order-detail",pk=order.pk)
+    else:
+        form=OrderCreateForm(initial={"status":Order.Status.RECEIVED,"estimated_cost":0})
+    return render(request,"orders/order_form.html",{"form":form})
 
 @login_required
 def order_detail(request,pk):

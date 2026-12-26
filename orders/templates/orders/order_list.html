@@ -1,10 +1,11 @@
 {% extends "orders/base.html" %}{% load fa %}{% block title %}سفارش‌ها{% endblock %}{% block content %}
-<section class="hero"><h1>سفارش‌های امروز</h1><p>فقط سفارش‌های {{user.profile.workshop.name}} را می‌بینی؛ این محدودیت در بک‌اند اعمال می‌شود.</p>
+<section class="hero"><div class="hero-top"><div><h1>سفارش‌های امروز</h1><p>فقط سفارش‌های {{user.profile.workshop.name}} را می‌بینی؛ این محدودیت در بک‌اند اعمال می‌شود.</p></div><a class="new-order" href="{% url 'order-create' %}"><span aria-hidden="true">＋</span> سفارش جدید</a></div>
 <div class="stats">
 <div class="stat"><b>{{total|fa}}</b><span>همه سفارش‌ها</span></div>
 <div class="stat"><b>{{counts.received|default:0|fa}}</b><span>دریافت‌شده</span></div>
 <div class="stat"><b>{{counts.repairing|default:0|fa}}</b><span>در حال تعمیر</span></div>
 <div class="stat"><b>{{counts.ready|default:0|fa}}</b><span>آماده تحویل</span></div>
+<div class="stat"><b>{{counts.delivered|default:0|fa}}</b><span>تحویل‌شده</span></div>
 </div></section>
 <form class="search" method="get"><input name="q" value="{{q}}" placeholder="جستجو: نام مشتری، شماره تماس یا مدل گوشی…">{% if status %}<input type="hidden" name="status" value="{{status}}">{% endif %}<button>جستجو</button></form>
 <nav class="chips"><a class="chip {% if not status %}on{% endif %}" href="?{% if q %}q={{q}}{% endif %}">همه</a>{% for v,l in statuses %}<a class="chip {% if status == v %}on{% endif %}" href="?status={{v}}{% if q %}&q={{q}}{% endif %}">{{l}}</a>{% endfor %}</nav>
