@@ -1,14 +1,14 @@
 {% extends "orders/base.html" %}
-{% block title %}ثبت سفارش جدید{% endblock %}
+{% block title %}{% if is_edit %}ویرایش سفارش{% else %}ثبت سفارش جدید{% endif %}{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'order-list' %}">→ بازگشت به سفارش‌ها</a>
+<a class="back" href="{% if is_edit %}{% url 'order-detail' order.pk %}{% else %}{% url 'order-list' %}{% endif %}">→ {% if is_edit %}بازگشت به سفارش{% else %}بازگشت به سفارش‌ها{% endif %}</a>
 <section class="panel form-panel">
   <div class="form-head">
     <div>
-      <h1>ثبت سفارش جدید</h1>
-      <p>سفارش به‌صورت خودکار برای {{ user.profile.workshop.name }} ثبت می‌شود.</p>
+      <h1>{% if is_edit %}ویرایش سفارش{% else %}ثبت سفارش جدید{% endif %}</h1>
+      <p>{% if is_edit %}اگر نام، شماره تماس، مدل گوشی، ایراد یا قیمت اشتباه تایپ شده، همین‌جا اصلاحش کنید.{% else %}سفارش به‌صورت خودکار برای {{ user.profile.workshop.name }} ثبت می‌شود.{% endif %}</p>
     </div>
-    <span class="form-icon" aria-hidden="true">＋</span>
+    <span class="form-icon" aria-hidden="true">{% if is_edit %}✎{% else %}＋{% endif %}</span>
   </div>
 
   <form method="post" novalidate>
@@ -58,8 +58,8 @@
     </div>
 
     <div class="form-actions">
-      <button class="save" type="submit">ثبت سفارش</button>
-      <a class="cancel" href="{% url 'order-list' %}">انصراف</a>
+      <button class="save" type="submit">{% if is_edit %}ذخیره تغییرات{% else %}ثبت سفارش{% endif %}</button>
+      <a class="cancel" href="{% if is_edit %}{% url 'order-detail' order.pk %}{% else %}{% url 'order-list' %}{% endif %}">انصراف</a>
     </div>
   </form>
 </section>

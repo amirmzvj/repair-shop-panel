@@ -66,3 +66,21 @@ def order_detail(request,pk):
             order.save(update_fields=["status","updated_at"])
             return redirect("order-detail",pk=order.pk)
     return render(request,"orders/order_detail.html",{"order":order,"statuses":Order.Status.choices})
+
+@login_required
+def order_update(request,pk):
+    # Same tenant-scoped lookup as detail: editing another workshop's order
+    # is a backend 404 for both GET and POST, not merely a hidden button.
+    order=get_object_or_404(own_orders(request),pk=pk)
+    if request.method=="POST":
+        form=OrderCreateForm(request.POST,instance=order)
+        if form.is_valid():
+            edited=form.save(commit=False)
+            # Workshop is not a form field; keep the original tenant even if
+            # a forged workshop id is present in POST data.
+            edited.workshop=order.workshop
+            edited.save()
+            return redirect("order-detail",pk=edited.pk)
+    else:
+        form=OrderCreateForm(instance=order)
+    return render(request,"orders/order_form.html",{"form":form,"order":order,"is_edit":True})
