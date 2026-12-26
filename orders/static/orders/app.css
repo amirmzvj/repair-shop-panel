@@ -1,0 +1,47 @@
+@font-face{font-family:Vazirmatn;src:url("fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:#0f172a;color:#e2e8f0}
+a{color:inherit;text-decoration:none}
+.top{position:sticky;top:0;z-index:5;background:rgba(15,23,42,.92);backdrop-filter:blur(10px);border-bottom:1px solid #1e293b}
+.top-in{max-width:980px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#f59e0b,#ef4444);display:grid;place-items:center;font-size:22px}
+.brand{font-weight:800;font-size:18px}.sub{color:#94a3b8;font-size:13px}
+.spacer{flex:1}.logout{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:8px 14px;font-family:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:auto;padding:22px 18px 48px}
+.hero{background:linear-gradient(135deg,#1e3a5f,#312e81);border:1px solid #334155;border-radius:22px;padding:22px;margin-bottom:18px}
+.hero h1{margin:0 0 6px;font-size:26px}.hero p{margin:0;color:#cbd5e1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px;text-align:center}
+.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:#cbd5e1}
+.search{display:flex;gap:10px;margin:18px 0 12px}
+.search input{flex:1;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:13px 16px;color:#f1f5f9;font-family:inherit;font-size:15px}
+.search button{background:#f59e0b;border:0;border-radius:14px;padding:0 22px;font-family:inherit;font-weight:800;cursor:pointer;color:#1c1917}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.chip{white-space:nowrap;background:#1e293b;border:1px solid #334155;border-radius:999px;padding:8px 16px;font-size:14px;color:#cbd5e1}
+.chip.on{background:#f59e0b;color:#1c1917;font-weight:800;border-color:#f59e0b}
+.cards{display:grid;gap:12px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:18px;padding:16px;display:block;transition:.15s}
+.card:hover{border-color:#f59e0b;transform:translateY(-1px)}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
+.name{font-weight:800;font-size:17px}.device{color:#94a3b8;font-size:14px;margin-top:2px}
+.issue{color:#cbd5e1;margin-top:10px;font-size:14px}
+.meta{display:flex;justify-content:space-between;margin-top:12px;color:#94a3b8;font-size:13px}
+.badge{border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;white-space:nowrap}
+.received{background:#334155;color:#e2e8f0}.repairing{background:#78350f;color:#fde68a}.ready{background:#14532d;color:#bbf7d0}.delivered{background:#1e3a5f;color:#bfdbfe}
+.empty{text-align:center;color:#94a3b8;padding:48px 0}
+.panel{background:#1e293b;border:1px solid #334155;border-radius:22px;padding:22px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid #334155}
+.kv span{color:#94a3b8}
+.status-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
+.status-btn{background:#0f172a;border:2px solid #334155;color:#e2e8f0;border-radius:14px;padding:14px;font-family:inherit;font-weight:700;cursor:pointer}
+.status-btn.on{border-color:#f59e0b;background:#451a03;color:#fde68a}
+.save{width:100%;background:#f59e0b;border:0;border-radius:14px;padding:15px;font-family:inherit;font-weight:900;font-size:16px;cursor:pointer;color:#1c1917}
+.back{color:#fbbf24;display:inline-block;margin-bottom:14px}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(600px 400px at 80% 0%,#312e81,#0f172a)}
+.login{width:min(420px,100%);background:#1e293b;border:1px solid #334155;border-radius:24px;padding:30px}
+.login h1{margin:8px 0 4px}.login p{color:#94a3b8}
+.login label{display:block;margin:16px 0 6px;font-size:14px}
+.login input{width:100%;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:13px;color:#f1f5f9;font-family:inherit}
+.err{background:#450a0a;color:#fecaca;border-radius:12px;padding:10px 14px;font-size:14px}
+.demo{margin-top:18px;background:#0f172a;border:1px dashed #475569;border-radius:12px;padding:12px;font-size:13px;color:#94a3b8;line-height:2}
+@media(min-width:720px){.cards{grid-template-columns:1fr 1fr}.status-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:22px}}

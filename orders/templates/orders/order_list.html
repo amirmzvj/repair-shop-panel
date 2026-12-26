@@ -1,1 +1,12 @@
-{% extends "orders/base.html" %}{% block content %}<h2>لیست سفارش‌ها</h2><form method="get"><input name="q" value="{{q}}" placeholder="جستجو"><select name="status"><option value="">همه وضعیت‌ها</option>{% for v,l in statuses %}<option value="{{v}}" {% if status == v %}selected{% endif %}>{{l}}</option>{% endfor %}</select><button>فیلتر</button></form><table><tr><th>مشتری</th><th>گوشی</th><th>وضعیت</th><th></th></tr>{% for o in orders %}<tr><td>{{o.customer_name}}</td><td>{{o.device}}</td><td>{{o.get_status_display}}</td><td><a href="{% url 'order-detail' o.pk %}">مشاهده</a></td></tr>{% empty %}<tr><td colspan="4">سفارشی نیست</td></tr>{% endfor %}</table>{% endblock %}
+{% extends "orders/base.html" %}{% load fa %}{% block title %}سفارش‌ها{% endblock %}{% block content %}
+<section class="hero"><h1>سفارش‌های امروز</h1><p>فقط سفارش‌های {{user.profile.workshop.name}} را می‌بینی؛ این محدودیت در بک‌اند اعمال می‌شود.</p>
+<div class="stats">
+<div class="stat"><b>{{total|fa}}</b><span>همه سفارش‌ها</span></div>
+<div class="stat"><b>{{counts.received|default:0|fa}}</b><span>دریافت‌شده</span></div>
+<div class="stat"><b>{{counts.repairing|default:0|fa}}</b><span>در حال تعمیر</span></div>
+<div class="stat"><b>{{counts.ready|default:0|fa}}</b><span>آماده تحویل</span></div>
+</div></section>
+<form class="search" method="get"><input name="q" value="{{q}}" placeholder="جستجو: نام مشتری، شماره تماس یا مدل گوشی…">{% if status %}<input type="hidden" name="status" value="{{status}}">{% endif %}<button>جستجو</button></form>
+<nav class="chips"><a class="chip {% if not status %}on{% endif %}" href="?{% if q %}q={{q}}{% endif %}">همه</a>{% for v,l in statuses %}<a class="chip {% if status == v %}on{% endif %}" href="?status={{v}}{% if q %}&q={{q}}{% endif %}">{{l}}</a>{% endfor %}</nav>
+<div class="cards">{% for o in orders %}<a class="card" href="{% url 'order-detail' o.pk %}"><div class="row"><div class="grow"><div class="name">{{o.customer_name}}</div><div class="device" dir="ltr" style="text-align:right">{{o.device}}</div></div><span class="badge {{o.status}}">{{o.get_status_display}}</span></div><div class="issue">{{o.issue}}</div><div class="meta"><span>سفارش #{{o.pk|fa}}</span><span>{{o.estimated_cost|toman}} تومان</span></div></a>{% empty %}<div class="empty">🔍<br>سفارشی با این جستجو پیدا نشد.</div>{% endfor %}</div>
+{% endblock %}
