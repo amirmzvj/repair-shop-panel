@@ -255,3 +255,20 @@ class BeautySkillsV13Tests(TestCase):
         self.assertContains(r,"سفارشی پیدا نشد")
         self.assertContains(r,"data-clear-filters")
         self.assertNotContains(r,"مریم کریمی")
+
+class SpecialSkillsV14Tests(TestCase):
+    def setUp(self):
+        from django.contrib.auth.models import User
+        from .models import Workshop,Profile,Order
+        w=Workshop.objects.create(name="تعمیرگاه آریا"); u=User.objects.create_user("aria5",password="x")
+        Profile.objects.create(user=u,workshop=w)
+        Order.objects.create(workshop=w,customer_name="مریم کریمی",customer_phone="09120000002",device="Galaxy A54",issue="صفحه",status=Order.Status.READY)
+        self.client.force_login(u)
+    def test_special_skills_markup_and_spec_preserved(self):
+        r=self.client.get(reverse("order-list"))
+        self.assertContains(r,'class="sparks"'); self.assertContains(r,'class="giant-title"')
+        self.assertContains(r,'data-tilt'); self.assertContains(r,'class="magnetic"')
+        self.assertContains(r,'class="accent-picker"'); self.assertContains(r,'data-accent="sky"')
+        self.assertNotContains(r,"سفارش جدید"); self.assertNotContains(r,"ویرایش")
+        r=self.client.get(reverse("order-list")+"?q=ر&partial=1")
+        self.assertNotContains(r,"مریم کریمی")
