@@ -57,26 +57,17 @@ def order_create(request):
 
 @login_required
 def order_detail(request,pk):
-    # get_object_or_404 on the tenant-scoped queryset -> another workshop's order is 404, not just hidden in UI.
+    # get_object_or_404 on the tenant-scoped queryset -> another workshop's
+    # order is 404 for viewing AND status change, not just hidden in UI.
     order=get_object_or_404(own_orders(request),pk=pk)
-    # Detail is read-only: status changes happen in the edit form
-    # (order_update), together with the rest of the order information.
-    return render(request,"orders/order_detail.html",{"order":order})
-
-@login_required
-def order_update(request,pk):
-    # Same tenant-scoped lookup as detail: editing another workshop's order
-    # is a backend 404 for both GET and POST, not merely a hidden button.
-    order=get_object_or_404(own_orders(request),pk=pk)
+    error=""
     if request.method=="POST":
-        form=OrderCreateForm(request.POST,instance=order)
-        if form.is_valid():
-            edited=form.save(commit=False)
-            # Workshop is not a form field; keep the original tenant even if
-            # a forged workshop id is present in POST data.
-            edited.workshop=order.workshop
-            edited.save()
-            return redirect("order-detail",pk=edited.pk)
-    else:
-        form=OrderCreateForm(instance=order)
-    return render(request,"orders/order_form.html",{"form":form,"order":order,"is_edit":True})
+        # Per employer spec this page only changes status; any other posted
+        # fields (name, phone, cost, workshop...) are ignored entirely.
+        status=request.POST.get("status","").strip()
+        if status in Order.Status.values:
+            order.status=status
+            order.save(update_fields=["status","updated_at"])
+            return redirect("order-detail",pk=order.pk)
+        error="وضعیت معتبر انتخاب کنید."
+    return render(request,"orders/order_detail.html",{"order":order,"statuses":Order.Status.choices,"error":error})

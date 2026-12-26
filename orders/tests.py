@@ -127,88 +127,53 @@ class TenantIsolationTests(TestCase):
         r=self.client.get(reverse("order-list"),{"partial":"1"})
         self.assertEqual(r.status_code,302)
         self.assertIn(reverse("login"),r.url)
-    def test_edit_order_form_prefilled_and_buttons(self):
-        self.o1.estimated_cost=1800000; self.o1.save(update_fields=["estimated_cost"])
+    def test_detail_page_only_status_change_no_edit_ui(self):
+        # Employer spec: three pages; the order page only changes status.
+        # There is no edit-information UI or route anywhere.
         self.client.force_login(self.u1)
-        # No external edit button on the list cards: editing starts only
-        # from «ویرایش اطلاعات» inside the order detail page.
         r=self.client.get(reverse("order-list"))
-        self.assertNotContains(r,reverse("order-update",args=[self.o1.pk]))
-        self.assertNotContains(r,"✎ ویرایش")
+        self.assertNotContains(r,"ویرایش")
+        self.assertNotContains(r,f"/orders/{self.o1.pk}/edit/")
         r=self.client.get(reverse("order-detail",args=[self.o1.pk]))
-        self.assertContains(r,"ویرایش اطلاعات")
-        self.assertContains(r,reverse("order-update",args=[self.o1.pk]))
-        # No separate status-change UI on the detail page.
-        self.assertNotContains(r,"تغییر وضعیت")
-        self.assertNotContains(r,"ذخیره وضعیت")
-        self.assertNotContains(r,'name="status"')
-        r=self.client.get(reverse("order-update",args=[self.o1.pk]))
-        self.assertContains(r,"ویرایش سفارش")
-        # Status is changed inside this same edit form.
+        self.assertContains(r,"تغییر وضعیت")
+        self.assertContains(r,"ذخیره وضعیت")
         self.assertContains(r,'name="status"')
         self.assertContains(r,'value="received" selected')
-        self.assertContains(r,'value="علی رضایی"')
-        self.assertContains(r,'value="09120000001"')
-        self.assertContains(r,'value="Galaxy A54"')
-        self.assertContains(r,"شکستگی صفحه")
-        self.assertContains(r,'value="1800000"')
-        self.assertNotContains(r,'name="workshop"')
-    def test_edit_order_updates_all_fields_and_keeps_workshop(self):
+        self.assertNotContains(r,"ویرایش")
+        r=self.client.get(f"/orders/{self.o1.pk}/edit/")
+        self.assertEqual(r.status_code,404)
+        r=self.client.post(f"/orders/{self.o1.pk}/edit/",{"status":"ready"})
+        self.assertEqual(r.status_code,404)
+        self.o1.refresh_from_db(); self.assertEqual(self.o1.status,"received")
+    def test_detail_post_changes_only_status(self):
         self.client.force_login(self.u1)
-        r=self.client.post(reverse("order-update",args=[self.o1.pk]),{
-            "customer_name":"  علی   رضایی‌فر ",
-            "customer_phone":"+98 912 000 0099",
-            "device":"Galaxy A55",
-            "issue":"تعویض صفحه و باتری",
-            "estimated_cost":"3200000",
+        r=self.client.post(reverse("order-detail",args=[self.o1.pk]),{
             "status":"ready",
-            "workshop":str(self.w2.pk),
+            # Forged extra fields must be ignored: detail changes status only.
+            "customer_name":"نام جعلی","customer_phone":"09120000088",
+            "device":"Galaxy S24","issue":"تغییر غیرمجاز",
+            "estimated_cost":"1","workshop":str(self.w2.pk),
         })
         self.assertRedirects(r,reverse("order-detail",args=[self.o1.pk]))
         self.o1.refresh_from_db()
-        self.assertEqual(self.o1.customer_name,"علی رضایی‌فر")
-        self.assertEqual(self.o1.customer_phone,"09120000099")
-        self.assertEqual(self.o1.device,"Galaxy A55")
-        self.assertEqual(self.o1.issue,"تعویض صفحه و باتری")
-        self.assertEqual(self.o1.estimated_cost,3200000)
         self.assertEqual(self.o1.status,"ready")
-        self.assertEqual(self.o1.workshop,self.w1)
-    def test_detail_post_does_not_change_status(self):
-        # Status changes only via the edit form; posting status to the
-        # detail page itself must have no effect.
-        self.client.force_login(self.u1)
-        r=self.client.post(reverse("order-detail",args=[self.o1.pk]),{"status":"ready"})
-        self.assertEqual(r.status_code,200)
-        self.o1.refresh_from_db(); self.assertEqual(self.o1.status,"received")
-    def test_edit_other_workshop_order_is_404_get_and_post(self):
-        self.client.force_login(self.u1)
-        r=self.client.get(reverse("order-update",args=[self.o2.pk]))
-        self.assertEqual(r.status_code,404)
-        r=self.client.post(reverse("order-update",args=[self.o2.pk]),{
-            "customer_name":"نفوذی","customer_phone":"09120000088","device":"Galaxy S24",
-            "issue":"تغییر غیرمجاز","estimated_cost":"1","status":"delivered",
-        })
-        self.assertEqual(r.status_code,404)
-        self.o2.refresh_from_db()
-        self.assertEqual(self.o2.customer_name,"سارا محمدی")
-        self.assertEqual(self.o2.customer_phone,"09120000002")
-        self.assertEqual(self.o2.status,"received")
-    def test_edit_order_validation_same_as_create(self):
-        self.client.force_login(self.u1)
-        r=self.client.post(reverse("order-update",args=[self.o1.pk]),{
-            "customer_name":"علی رضایی","customer_phone":"12345","device":"Galaxy A54",
-            "issue":"شکستگی صفحه","estimated_cost":"-1000","status":"received",
-        })
-        self.assertEqual(r.status_code,200)
-        self.assertContains(r,"شماره موبایل معتبر وارد کنید")
-        self.assertContains(r,"مطمئن شوید این مقدار")
-        self.o1.refresh_from_db()
+        self.assertEqual(self.o1.customer_name,"علی رضایی")
         self.assertEqual(self.o1.customer_phone,"09120000001")
+        self.assertEqual(self.o1.device,"Galaxy A54")
+        self.assertEqual(self.o1.issue,"شکستگی صفحه")
         self.assertEqual(self.o1.estimated_cost,0)
-    def test_edit_order_login_required(self):
-        r=self.client.get(reverse("order-update",args=[self.o1.pk]))
+        self.assertEqual(self.o1.workshop,self.w1)
+    def test_detail_post_invalid_status_rejected(self):
+        self.client.force_login(self.u1)
+        r=self.client.post(reverse("order-detail",args=[self.o1.pk]),{"status":"bogus"})
+        self.assertEqual(r.status_code,200)
+        self.assertContains(r,"وضعیت معتبر انتخاب کنید")
+        self.o1.refresh_from_db(); self.assertEqual(self.o1.status,"received")
+    def test_detail_status_change_login_required(self):
+        r=self.client.post(reverse("order-detail",args=[self.o1.pk]),{"status":"ready"})
         self.assertEqual(r.status_code,302)
         self.assertIn(reverse("login"),r.url)
+        self.o1.refresh_from_db(); self.assertEqual(self.o1.status,"received")
     def test_login_required(self):
         r=self.client.get(reverse("order-list"))
         self.assertEqual(r.status_code,302)

@@ -1,9 +1,20 @@
 {% extends "orders/base.html" %}{% load fa %}{% block title %}سفارش {{order.pk|fa}}{% endblock %}{% block content %}
 <a class="back" href="{% url 'order-list' %}">→ بازگشت به سفارش‌ها</a>
-<section class="panel"><div class="row detail-head"><div class="grow"><h1 style="margin:0">سفارش #{{order.pk|fa}}</h1><div class="device">{{order.customer_name}}</div></div><span class="badge {{order.status}}">{{order.get_status_display}}</span><a class="edit-order" href="{% url 'order-update' order.pk %}">✎ ویرایش اطلاعات</a></div>
+<section class="panel"><div class="row detail-head"><div class="grow"><h1 style="margin:0">سفارش #{{order.pk|fa}}</h1><div class="device">{{order.customer_name}}</div></div><span class="badge {{order.status}}">{{order.get_status_display}}</span></div>
 <div class="kv"><span>شماره تماس</span><b dir="ltr" style="text-align:right">{{order.customer_phone|fa}}</b></div>
 <div class="kv"><span>مدل گوشی</span><b dir="ltr" style="text-align:right">{{order.device}}</b></div>
 <div class="kv"><span>ایراد</span><b>{{order.issue}}</b></div>
 <div class="kv"><span>هزینه تقریبی</span><b>{{order.estimated_cost|toman}} تومان</b></div>
+<form class="status-form" method="post">
+  {% csrf_token %}
+  <label for="status">تغییر وضعیت</label>
+  {% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
+  <div class="status-row">
+    <select id="status" name="status">
+      {% for value,label in statuses %}<option value="{{ value }}"{% if order.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="save status-save" type="submit">ذخیره وضعیت</button>
+  </div>
+</form>
 </section>
 {% endblock %}
