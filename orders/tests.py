@@ -217,3 +217,22 @@ class BeautySkillsTests(TestCase):
         from django.contrib.staticfiles import finders
         self.assertTrue(finders.find("orders/manifest.webmanifest"))
         self.assertTrue(finders.find("orders/favicon.svg"))
+
+class BeautySkillsV12Tests(TestCase):
+    def setUp(self):
+        from django.contrib.auth.models import User
+        from .models import Workshop,Profile,Order
+        w=Workshop.objects.create(name="تعمیرگاه آریا"); u=User.objects.create_user("aria3",password="x")
+        Profile.objects.create(user=u,workshop=w)
+        Order.objects.create(workshop=w,customer_name="زهرا",customer_phone="09120000001",device="Galaxy A54",issue="صفحه",status=Order.Status.READY)
+        self.client.force_login(u)
+    def test_isometric_bench_and_distribution_bar(self):
+        r=self.client.get(reverse("order-list"))
+        self.assertContains(r,'class="iso-bench"'); self.assertContains(r,'class="dist-bar"')
+        self.assertContains(r,'توزیع وضعیت سفارش‌ها')
+        self.assertNotContains(r,"سفارش جدید"); self.assertNotContains(r,"ویرایش")
+    def test_login_password_toggle_and_username_preserved(self):
+        self.client.logout()
+        r=self.client.post(reverse("login"),{"username":"aria3","password":"wrong"})
+        self.assertContains(r,'id="pw-toggle"'); self.assertContains(r,'value="aria3"')
+        self.assertContains(r,"orders/ui.js")
