@@ -142,7 +142,7 @@ def order_list(request):
     if counts is None:
         counts={row["status"]:row["n"] for row in own_orders(request).values("status").annotate(n=Count("id"))}
         cache.set(cache_key,counts,60)
-    return render(request,"orders/order_list.html",{"orders":orders,"q":q,"status":status,"statuses":Order.Status.choices,"counts":counts,"total":sum(counts.values()),"ready":counts.get("ready",0),"active":sum(counts.get(k,0) for k in ("received","repairing","ready")),"pipeline_total":max(sum(counts.values()),1)})
+    return render(request,"orders/order_list.html",{"orders":orders,"q":q,"status":status,"statuses":Order.Status.choices,"counts":counts,"total":sum(counts.values())})
 
 @login_required
 @workshop_required

@@ -1,119 +1,12 @@
 {% extends "orders/base.html" %}{% load fa static %}{% block title %}سفارش‌ها{% endblock %}{% block content %}
-<section class="hero bench" aria-label="میز کار تعمیرگاه"><canvas class="sparks" aria-hidden="true"></canvas><div class="bench-tools" aria-hidden="true"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l3 3L8 19H5v-3l9-9zm3-4 4 4-3 3-4-4 3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 5v3M12 16v3M5 12h3M16 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 6h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="currentColor"/></svg></span><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="15" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 11v2M6 11v2M9.5 11v2M13 11v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div><div class="hero-top"><div><h1 class="giant-title">سفارش‌های امروز</h1></div><svg class="iso-bench workbench-scene" data-tilt viewBox="0 0 420 264" role="img" aria-label="میز کار واقعی تعمیرگاه موبایل با میکروسکوپ، گوشی بازشده، ایستگاه لحیم‌کاری، منبع تغذیه، مولتی‌متر، ابزارها و چراغ کار">
-<defs>
-<linearGradient id="wbWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3d63"/><stop offset=".55" stop-color="#1b2a47"/><stop offset="1" stop-color="#111d31"/></linearGradient>
-<linearGradient id="wbWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d18a43"/><stop offset=".45" stop-color="#a96225"/><stop offset="1" stop-color="#71400f"/></linearGradient>
-<linearGradient id="wbWoodSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a501b"/><stop offset="1" stop-color="#472607"/></linearGradient>
-<linearGradient id="wbScreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset=".38" stop-color="#38bdf8"/><stop offset=".72" stop-color="#2563eb"/><stop offset="1" stop-color="#172554"/></linearGradient>
-<linearGradient id="wbMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".42" stop-color="#cbd5e1"/><stop offset=".72" stop-color="#7c8da6"/><stop offset="1" stop-color="#475569"/></linearGradient>
-<linearGradient id="wbDarkMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#475569"/><stop offset=".5" stop-color="#1e293b"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
-<linearGradient id="wbBoard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15803d"/><stop offset="1" stop-color="#052e16"/></linearGradient>
-<radialGradient id="wbLampLight" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fef3c7" stop-opacity=".88"/><stop offset=".55" stop-color="#fde68a" stop-opacity=".34"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>
-<radialGradient id="wbGlow" cx=".5" cy=".45" r=".65"><stop offset="0" stop-color="#fde68a" stop-opacity=".34"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>
-<pattern id="wbPeg" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.8" fill="#08111f" opacity=".62"/><circle cx="4" cy="3.2" r="1.8" fill="#fff" opacity=".09"/></pattern>
-<pattern id="wbMatGrid" width="14" height="9" patternUnits="userSpaceOnUse" patternTransform="skewX(-38)"><path d="M0 0H14M0 0V9" stroke="#bbf7d0" stroke-width=".7" opacity=".18"/></pattern>
-<filter id="wbSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
-<filter id="wbTinyShadow" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="2.4" flood-color="#000" flood-opacity=".38"/></filter>
-</defs>
-<rect x="6" y="5" width="408" height="154" rx="18" fill="url(#wbWall)"/>
-<rect x="6" y="5" width="408" height="154" rx="18" fill="url(#wbPeg)"/>
-<rect x="6" y="5" width="408" height="154" rx="18" fill="none" stroke="#93c5fd" stroke-opacity=".16"/>
-<ellipse cx="300" cy="104" rx="132" ry="76" fill="url(#wbGlow)"/>
-<!-- upper shelf: labelled parts drawers -->
-<g filter="url(#wbTinyShadow)">
-<rect x="24" y="48" width="154" height="9" rx="3" fill="#0b1628"/><rect x="24" y="55" width="154" height="4" fill="#020617" opacity=".55"/>
-<g stroke="#0f172a" stroke-opacity=".28">
-<rect x="30" y="18" width="34" height="30" rx="4" fill="#f59e0b"/><rect x="68" y="22" width="30" height="26" rx="4" fill="#38bdf8"/><rect x="102" y="15" width="38" height="33" rx="4" fill="#e2e8f0"/><rect x="144" y="21" width="28" height="27" rx="4" fill="#334155"/>
-</g>
-<g fill="#fff" opacity=".86"><rect x="37" y="27" width="20" height="9" rx="2"/><rect x="74" y="30" width="18" height="8" rx="2"/><rect x="110" y="25" width="22" height="10" rx="2"/><rect x="150" y="29" width="16" height="8" rx="2"/></g>
-<g stroke="#334155" stroke-width="1.6" opacity=".65"><path d="M40 31h14M77 34h12M113 30h16M153 33h10"/></g>
-<g fill="#0f172a"><circle cx="47" cy="43" r="2.4"/><circle cx="83" cy="43" r="2.2"/><circle cx="121" cy="43" r="2.4"/><circle cx="158" cy="43" r="2.2"/></g>
-</g>
-<!-- pegboard tools: precision drivers, pliers, spudger -->
-<g stroke-linecap="round" filter="url(#wbTinyShadow)">
-<g><circle cx="202" cy="18" r="4" fill="url(#wbMetal)"/><rect x="197" y="20" width="10" height="34" rx="5" fill="#dc2626"/><path d="M199 27h6M199 34h6M199 41h6" stroke="#7f1d1d" stroke-width="2"/><path d="M202 54l-3 24" stroke="url(#wbMetal)" stroke-width="4"/></g>
-<g><circle cx="228" cy="16" r="4" fill="url(#wbMetal)"/><rect x="223" y="18" width="10" height="32" rx="5" fill="#0284c7"/><path d="M225 25h6M225 32h6M225 39h6" stroke="#082f49" stroke-width="2"/><path d="M228 50l4 25" stroke="url(#wbMetal)" stroke-width="4"/></g>
-<g fill="none" stroke="url(#wbMetal)" stroke-width="5"><path d="M256 18l-7 28M256 18l9 27"/><path d="M249 46l-7 24M265 45l8 23" stroke="#f59e0b" stroke-width="7"/></g>
-<circle cx="256" cy="42" r="5" fill="#334155" stroke="#cbd5e1" stroke-width="2"/>
-<path d="M286 18v48" stroke="#a855f7" stroke-width="8"/><path d="M286 66l-5 18h10z" fill="#e9d5ff"/>
-</g>
-<!-- bench top and cabinet front -->
-<ellipse cx="210" cy="244" rx="178" ry="14" fill="#000" opacity=".42" filter="url(#wbSoft)"/>
-<polygon points="210,112 398,166 210,222 22,166" fill="url(#wbWood)"/>
-<polygon points="22,166 210,222 210,246 22,190" fill="url(#wbWoodSide)"/>
-<polygon points="210,222 398,166 398,190 210,246" fill="#3d2006"/>
-<g fill="none" stroke="#5b2a05" stroke-width="1.7" opacity=".38"><path d="M42 164Q210 206 378 164"/><path d="M66 153Q210 190 354 153"/><path d="M96 142Q210 172 324 142"/><path d="M126 132Q210 155 294 132"/></g>
-<g opacity=".9"><polygon points="48,183 176,219 176,235 48,199" fill="#5b3410"/><polygon points="244,219 372,183 372,199 244,235" fill="#2b1703"/><path d="M96 202l34 9M290 211l34-9" stroke="url(#wbMetal)" stroke-width="5" stroke-linecap="round"/></g>
-<!-- silicone work mat with compartments -->
-<g filter="url(#wbTinyShadow)">
-<polygon points="210,124 330,158 210,202 90,158" fill="#14532d"/>
-<polygon points="210,124 330,158 210,202 90,158" fill="url(#wbMatGrid)"/>
-<polygon points="210,130 316,158 210,195 104,158" fill="none" stroke="#4ade80" stroke-opacity=".34" stroke-width="2"/>
-<polygon points="118,151 154,141 172,151 136,162" fill="#052e16" opacity=".72"/><polygon points="266,141 302,151 284,162 248,151" fill="#052e16" opacity=".72"/>
-<g fill="#d9f99d" opacity=".72"><circle cx="132" cy="151" r="2"/><circle cx="146" cy="147" r="1.7"/><circle cx="272" cy="151" r="2"/><circle cx="286" cy="147" r="1.7"/></g>
-</g>
-<!-- microscope left -->
-<g id="wbMicroscope" filter="url(#wbTinyShadow)">
-<polygon points="48,160 104,145 124,160 68,177" fill="url(#wbDarkMetal)"/><polygon points="58,159 101,147 114,158 71,171" fill="#111827"/>
-<path d="M78 154C70 126 76 104 94 88" fill="none" stroke="#0f172a" stroke-width="15" stroke-linecap="round"/>
-<path d="M78 154C70 126 76 104 94 88" fill="none" stroke="url(#wbMetal)" stroke-width="8" stroke-linecap="round"/>
-<path d="M92 94l38-20" stroke="#0f172a" stroke-width="19" stroke-linecap="round"/><path d="M92 94l38-20" stroke="url(#wbMetal)" stroke-width="11" stroke-linecap="round"/>
-<g transform="rotate(-27 138 69)"><rect x="120" y="50" width="36" height="24" rx="8" fill="#0f172a"/><rect x="124" y="54" width="28" height="5" rx="2.5" fill="#334155"/><circle cx="131" cy="65" r="7.5" fill="#020617" stroke="#cbd5e1" stroke-width="3"/><circle cx="147" cy="65" r="7.5" fill="#020617" stroke="#cbd5e1" stroke-width="3"/><circle cx="129" cy="63" r="2.2" fill="#bae6fd"/><circle cx="145" cy="63" r="2.2" fill="#bae6fd"/></g>
-<path d="M104 98l18 31" stroke="#0f172a" stroke-width="14" stroke-linecap="round"/><path d="M104 98l18 31" stroke="url(#wbMetal)" stroke-width="7" stroke-linecap="round"/>
-<circle cx="126" cy="134" r="10" fill="#1f2937" stroke="#cbd5e1" stroke-width="3"/><circle cx="126" cy="134" r="4.5" fill="#38bdf8"/><circle cx="124.5" cy="132.5" r="1.6" fill="#e0f2fe"/>
-<circle cx="76" cy="134" r="11" fill="#111827" stroke="#94a3b8" stroke-width="3"/><path d="M69 134h14M76 127v14" stroke="#e2e8f0" stroke-width="2.2"/>
-</g>
-<!-- opened phone, lifted display and exposed board -->
-<g id="wbOpenedPhone" filter="url(#wbTinyShadow)" transform="translate(-24 -18) scale(1.13)">
-<polygon points="166,145 222,161 194,186 138,170" fill="#020617"/>
-<polygon points="171,148 214,160 193,180 150,168" fill="url(#wbScreen)"/>
-<path d="M158 166l48-13M174 153l-15 19M196 159l-15 19" stroke="#e0f2fe" stroke-width="2" opacity=".48"/>
-<g fill="#eff6ff" opacity=".82"><rect x="176" y="158" width="18" height="4" rx="2" transform="rotate(16 176 158)"/><rect x="168" y="166" width="28" height="3" rx="1.5" transform="rotate(16 168 166)"/></g>
-<polygon points="222,161 262,149 234,174 194,186" fill="#111827"/>
-<polygon points="224,162 254,153 233,171 203,180" fill="url(#wbBoard)"/>
-<g stroke="#86efac" stroke-width="1.2" opacity=".72" fill="none"><path d="M211 174l18-6 8 5M218 167l14-4M226 177l12-9"/></g>
-<g><rect x="220" y="160" width="17" height="10" rx="2" fill="#020617" transform="rotate(-17 220 160)"/><rect x="239" y="157" width="11" height="8" rx="2" fill="#1f2937" transform="rotate(-17 239 157)"/><rect x="207" y="171" width="20" height="7" rx="2" fill="#334155" transform="rotate(-17 207 171)"/></g>
-<g fill="#fbbf24"><circle cx="218" cy="164" r="2.3"/><circle cx="232" cy="160" r="2"/><circle cx="244" cy="166" r="2.2"/><circle cx="214" cy="177" r="2"/></g>
-<path d="M214 169q20-13 38-20" fill="none" stroke="#f59e0b" stroke-width="3"/><path d="M214 169q20-13 38-20" fill="none" stroke="#fde68a" stroke-width="1"/>
-</g>
-<!-- tools on mat -->
-<g stroke-linecap="round" filter="url(#wbTinyShadow)">
-<path d="M104 181l42-15" stroke="#dc2626" stroke-width="10"/><path d="M104 181l42-15" stroke="#fca5a5" stroke-width="3" opacity=".65"/><path d="M146 166l28-10" stroke="url(#wbMetal)" stroke-width="4.5"/>
-<path d="M282 184l34-22M290 190l34-17" stroke="url(#wbMetal)" stroke-width="3.6"/><path d="M282 184l-8 5M290 190l-8 4" stroke="#334155" stroke-width="5"/>
-</g>
-<g fill="#f8fafc" stroke="#64748b" stroke-width=".8"><circle cx="154" cy="184" r="3.6"/><circle cx="170" cy="189" r="3"/><circle cx="187" cy="192" r="3.4"/><circle cx="203" cy="194" r="2.7"/></g>
-<g stroke="#475569" stroke-width="1.3"><path d="M151.5 184h5M168 189h4M184.5 192h5M201 194h4"/></g>
-<!-- soldering / hot-air station right rear -->
-<g id="wbSolderStation" filter="url(#wbTinyShadow)">
-<polygon points="306,112 368,128 352,158 290,142" fill="url(#wbDarkMetal)"/><polygon points="306,112 368,128 368,140 306,124" fill="#334155"/>
-<polygon points="316,121 348,129 342,143 310,135" fill="#020617"/><path d="M318 132l18 4" stroke="#4ade80" stroke-width="3.4" stroke-linecap="round"/>
-<circle cx="354" cy="140" r="6" fill="#111827" stroke="#94a3b8" stroke-width="2.4"/><path d="M354 136v5" stroke="#fbbf24" stroke-width="2.4"/>
-<path d="M330 112c8-20 28-24 42-12" fill="none" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
-<path d="M372 100l16 18" stroke="url(#wbMetal)" stroke-width="8" stroke-linecap="round"/><path d="M388 118l5 12" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
-</g>
-<!-- power supply / multimeter with probes -->
-<g id="wbMultimeter" filter="url(#wbTinyShadow)">
-<polygon points="296,158 348,172 330,198 278,184" fill="#f59e0b"/><polygon points="296,158 348,172 344,180 292,166" fill="#fbbf24"/>
-<polygon points="306,165 336,173 328,187 298,179" fill="#0f172a"/><path d="M306 177l20 5" stroke="#4ade80" stroke-width="3.4" stroke-linecap="round"/>
-<circle cx="318" cy="190" r="6" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><path d="M318 186v5" stroke="#0f172a" stroke-width="2"/>
-<path d="M286 184q-28 13-50 5" fill="none" stroke="#dc2626" stroke-width="3"/><path d="M296 190q-24 10-44 3" fill="none" stroke="#111827" stroke-width="3"/>
-</g>
-<!-- articulated lamp and volumetric light -->
-<polygon points="282,66 338,66 386,190 226,190" fill="url(#wbLampLight)"/>
-<g stroke-linecap="round" filter="url(#wbTinyShadow)">
-<ellipse cx="382" cy="176" rx="20" ry="9" fill="#451a03"/><path d="M382 172L356 104" stroke="#92400e" stroke-width="9"/><path d="M382 172L356 104" stroke="#fbbf24" stroke-width="4"/>
-<path d="M356 104L318 70" stroke="#92400e" stroke-width="9"/><path d="M356 104L318 70" stroke="#f59e0b" stroke-width="4"/>
-<circle cx="382" cy="172" r="9" fill="#78350f" stroke="#fbbf24" stroke-width="3"/><circle cx="356" cy="104" r="8" fill="#78350f" stroke="#fbbf24" stroke-width="3"/>
-<path d="M286 48h64l-18 30h-28z" fill="#f59e0b"/><path d="M286 48h64l-7 12h-50z" fill="#fbbf24"/><ellipse cx="318" cy="78" rx="25" ry="7" fill="#fef3c7"/><ellipse cx="318" cy="78" rx="14" ry="4" fill="#fff7ed"/>
-</g>
-</svg></div>
+<section class="hero bench" aria-label="سفارش‌های امروز"><div class="hero-top"><div><h1 class="giant-title">سفارش‌های امروز</h1></div></div>
 <div class="stats">
 <a class="stat {% if not status %}on{% endif %}" data-status="" href="?{% if q %}q={{ q|urlencode }}{% endif %}" aria-label="نمایش همه سفارش‌ها" {% if not status %}aria-current="true"{% endif %}><b>{{ total|fa }}</b><span>همه سفارش‌ها</span></a>
 <a class="stat {% if status == 'received' %}on{% endif %}" data-status="received" href="?status=received{% if q %}&q={{ q|urlencode }}{% endif %}" aria-label="فیلتر دریافت‌شده" {% if status == 'received' %}aria-current="true"{% endif %}><b>{{ counts.received|default:0|fa }}</b><span>دریافت‌شده</span></a>
 <a class="stat {% if status == 'repairing' %}on{% endif %}" data-status="repairing" href="?status=repairing{% if q %}&q={{ q|urlencode }}{% endif %}" aria-label="فیلتر در حال تعمیر" {% if status == 'repairing' %}aria-current="true"{% endif %}><b>{{ counts.repairing|default:0|fa }}</b><span>در حال تعمیر</span></a>
 <a class="stat {% if status == 'ready' %}on{% endif %}" data-status="ready" href="?status=ready{% if q %}&q={{ q|urlencode }}{% endif %}" aria-label="فیلتر آماده تحویل" {% if status == 'ready' %}aria-current="true"{% endif %}><b>{{ counts.ready|default:0|fa }}</b><span>آماده تحویل</span></a>
 <a class="stat {% if status == 'delivered' %}on{% endif %}" data-status="delivered" href="?status=delivered{% if q %}&q={{ q|urlencode }}{% endif %}" aria-label="فیلتر تحویل‌شده" {% if status == 'delivered' %}aria-current="true"{% endif %}><b>{{ counts.delivered|default:0|fa }}</b><span>تحویل‌شده</span></a>
-</div>{% if total %}<div class="dist" role="img" aria-label="توزیع وضعیت سفارش‌ها: دریافت‌شده {{ counts.received|default:0|fa }}، در حال تعمیر {{ counts.repairing|default:0|fa }}، آماده تحویل {{ counts.ready|default:0|fa }}، تحویل‌شده {{ counts.delivered|default:0|fa }}"><div class="dist-title">توزیع وضعیت سفارش‌ها</div><div class="dist-bar" aria-hidden="true"><i class="d-received w{% widthratio counts.received|default:0 total 100 %}"></i><i class="d-repairing w{% widthratio counts.repairing|default:0 total 100 %}"></i><i class="d-ready w{% widthratio counts.ready|default:0 total 100 %}"></i><i class="d-delivered w{% widthratio counts.delivered|default:0 total 100 %}"></i></div><div class="dist-legend" aria-hidden="true"><span><i class="lg-received"></i>دریافت‌شده {{ counts.received|default:0|fa }}</span><span><i class="lg-repairing"></i>در حال تعمیر {{ counts.repairing|default:0|fa }}</span><span><i class="lg-ready"></i>آماده تحویل {{ counts.ready|default:0|fa }}</span><span><i class="lg-delivered"></i>تحویل‌شده {{ counts.delivered|default:0|fa }}</span></div></div>{% endif %}<div class="pipeline" role="img" aria-label="مسیر تعمیر: دریافت‌شده، در حال تعمیر، آماده تحویل، تحویل‌شده"><span class="stage received"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14l2-8h12l2 8v5H4v-5zm0 0h5l1.5 2h3L15 14h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> دریافت</span><i></i><span class="stage repairing"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l3 3L8 19H5v-3l9-9zm3-4 4 4-3 3-4-4 3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> روی میز تعمیر</span><i></i><span class="stage ready"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.5 12.5 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> آماده تحویل</span><i></i><span class="stage delivered"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12l3.5 3.5a2 2 0 0 0 3 0L17 12M4 8l4-3 4 4 4-4 4 3-3 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> تحویل‌شده</span></div>{% if ready %}<p class="ready-alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15L6 16zm4 5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> {{ ready|fa }} گوشی آماده تحویل منتظر مشتری است.</p>{% endif %}</section>
+</div></section>
 <form class="search" method="get" data-live-search data-status="{{ status }}" role="search">
 <div class="search-box">
 <input id="order-search" type="search" name="q" value="{{ q }}" placeholder="جستجو: نام مشتری، شماره تماس یا مدل گوشی…" autocomplete="off" aria-label="جستجوی سفارش‌ها">

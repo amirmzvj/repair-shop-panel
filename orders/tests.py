@@ -1,3 +1,4 @@
+from pathlib import Path
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
@@ -226,10 +227,14 @@ class BeautySkillsV12Tests(TestCase):
         Profile.objects.create(user=u,workshop=w)
         Order.objects.create(workshop=w,customer_name="زهرا",customer_phone="09120000001",device="Galaxy A54",issue="صفحه",status=Order.Status.READY)
         self.client.force_login(u)
-    def test_isometric_bench_and_distribution_bar(self):
+    def test_dashboard_decluttered_bench_on_login(self):
         r=self.client.get(reverse("order-list"))
-        self.assertContains(r,'iso-bench'); self.assertContains(r,'class="dist-bar"')
-        self.assertContains(r,'توزیع وضعیت سفارش‌ها')
+        self.assertNotContains(r,'iso-bench'); self.assertNotContains(r,'class="dist"')
+        self.assertNotContains(r,'توزیع وضعیت سفارش‌ها')
+        self.assertNotContains(r,'class="pipeline"'); self.assertNotContains(r,'ready-alert')
+        self.client.logout()
+        r=self.client.get(reverse("login"))
+        self.assertContains(r,'iso-bench')
         self.assertNotContains(r,"سفارش جدید"); self.assertNotContains(r,"ویرایش")
     def test_login_password_toggle_and_username_preserved(self):
         self.client.logout()
@@ -247,7 +252,7 @@ class BeautySkillsV13Tests(TestCase):
         self.client.force_login(u)
     def test_detailed_workbench_theme_and_empty_state(self):
         r=self.client.get(reverse("order-list"))
-        self.assertContains(r,'class="iso-bench workbench-scene"')
+        self.assertNotContains(r,'iso-bench')
         self.assertContains(r,'id="theme-toggle"')
         self.assertContains(r,"orders/ui.js")
         self.assertNotContains(r,"سفارش جدید"); self.assertNotContains(r,"ویرایش")
@@ -266,8 +271,8 @@ class SpecialSkillsV14Tests(TestCase):
         self.client.force_login(u)
     def test_special_skills_markup_and_spec_preserved(self):
         r=self.client.get(reverse("order-list"))
-        self.assertContains(r,'class="sparks"'); self.assertContains(r,'class="giant-title"')
-        self.assertContains(r,'data-tilt'); self.assertContains(r,'class="magnetic"')
+        self.assertNotContains(r,'class="sparks"'); self.assertContains(r,'class="giant-title"')
+        self.assertNotContains(r,'data-tilt'); self.assertContains(r,'class="magnetic"')
         self.assertNotContains(r,'class="accent-picker"'); self.assertNotContains(r,'data-accent')
         self.assertNotContains(r,"سفارش جدید"); self.assertNotContains(r,"ویرایش")
         r=self.client.get(reverse("order-list")+"?q=ر&partial=1")
@@ -286,7 +291,13 @@ class CleanerHeaderRealisticBenchV15Tests(TestCase):
         self.assertNotContains(r,"accent-picker"); self.assertNotContains(r,"data-accent")
         self.assertNotContains(r,"فقط سفارش‌های"); self.assertNotContains(r,"این محدودیت در بک‌اند اعمال می‌شود")
         for marker in ('id="wbMicroscope"','id="wbOpenedPhone"','id="wbSolderStation"','id="wbMultimeter"'):
+            self.assertNotContains(r,marker)
+        self.client.logout()
+        r=self.client.get(reverse("login"))
+        for marker in ('id="wbMicroscope"','id="wbOpenedPhone"','id="wbSolderStation"','id="wbMultimeter"'):
             self.assertContains(r,marker)
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.get(username="aria6"))
         self.assertNotContains(r,"سفارش جدید"); self.assertNotContains(r,"ویرایش")
         r=self.client.get(reverse("order-list")+"?q=ر&partial=1")
         self.assertNotContains(r,"مریم کریمی")
@@ -391,3 +402,11 @@ class SkillsV17Tests(TestCase):
         r=self.client.get(reverse("order-list"))
         for banned in ["سفارش جدید","ویرایش اطلاعات","accent","محدودیت در بک‌اند"]:
             self.assertNotContains(r,banned)
+
+
+class MobileFirstViewportTests(TestCase):
+    def test_mobile_compaction_css_present(self):
+        from django.contrib.staticfiles import finders
+        css=Path(finders.find("orders/app.css")).read_text(encoding="utf-8")
+        self.assertIn("v19: mobile first viewport",css)
+        self.assertIn(".stats{grid-template-columns:repeat(5,1fr)",css)
