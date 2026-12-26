@@ -1,5 +1,8 @@
 import logging
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from functools import wraps
 from django.core.cache import cache
 
 audit_log = logging.getLogger("orders.audit")
@@ -9,6 +12,17 @@ import unicodedata
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from .models import Order
+
+def workshop_required(view):
+    """Roles/permissions audit: a signed-in user with no workshop profile
+    gets a clean 403 (never a 500, never another tenant's data), and
+    staff/superuser flags grant no cross-workshop access here."""
+    @wraps(view)
+    def wrapped(request,*args,**kwargs):
+        if not hasattr(request.user,"profile"):
+            raise PermissionDenied("حساب شما به تعمیرگاهی وصل نیست.")
+        return view(request,*args,**kwargs)
+    return wrapped
 
 def own_orders(request):
     # Backend tenant isolation: every query starts from the logged-in user's workshop.
@@ -113,6 +127,7 @@ def filtered_orders(request):
     return orders,q,status
 
 @login_required
+@workshop_required
 def order_list(request):
     orders,q,status=filtered_orders(request)
     # Live search: return only the cards fragment; JS swaps it in without a
@@ -130,12 +145,15 @@ def order_list(request):
     return render(request,"orders/order_list.html",{"orders":orders,"q":q,"status":status,"statuses":Order.Status.choices,"counts":counts,"total":sum(counts.values()),"ready":counts.get("ready",0),"active":sum(counts.get(k,0) for k in ("received","repairing","ready")),"pipeline_total":max(sum(counts.values()),1)})
 
 @login_required
+@workshop_required
 def order_detail(request,pk):
     # get_object_or_404 on the tenant-scoped queryset -> another workshop's
     # order is 404 for viewing AND status change, not just hidden in UI.
     order=get_object_or_404(own_orders(request),pk=pk)
     error=""
     if request.method=="POST":
+        if request.user.profile.role=="viewer":
+            raise PermissionDenied("نقش شما فقط مشاهده است و نمی‌تواند وضعیت را عوض کند.")
         # Per employer spec this page only changes status; any other posted
         # fields (name, phone, cost, workshop...) are ignored entirely.
         status=request.POST.get("status","").strip()
@@ -147,9 +165,12 @@ def order_detail(request,pk):
             # Audit trail: ids + transition only, never customer name/phone.
             audit_log.info("status_change workshop=%s order=%s user=%s %s->%s",
                            order.workshop_id,order.pk,request.user.pk,old_status,status)
+            messages.success(request,f"وضعیت سفارش #{str(order.pk).translate(str.maketrans('0123456789','۰۱۲۳۴۵۶۷۸۹'))} به «{order.get_status_display()}» تغییر کرد.")
             return redirect("order-detail",pk=order.pk)
         error="وضعیت معتبر انتخاب کنید."
-    return render(request,"orders/order_detail.html",{"order":order,"statuses":Order.Status.choices,"error":error})
+    values=Order.Status.values; current=values.index(order.status)
+    steps=[{"value":val,"label":label,"state":"done" if i<current else "current" if i==current else "todo","pos":i+1} for i,(val,label) in enumerate(Order.Status.choices)]
+    return render(request,"orders/order_detail.html",{"order":order,"statuses":Order.Status.choices,"error":error,"steps":steps,"step_pos":current+1,"can_change":request.user.profile.role!="viewer"})
 
 
 def healthz(request):

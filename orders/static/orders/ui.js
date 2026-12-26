@@ -41,3 +41,14 @@ mag.addEventListener('pointerleave',function(){mag.style.transform='';});}
 var sf=document.querySelector('.status-form');
 if(sf&&navigator.vibrate){sf.addEventListener('submit',function(){try{navigator.vibrate(15);}catch(e){}});}
 })();
+
+/* v17 toast: auto-dismiss, pause on hover/focus, manual close */
+(function(){"use strict";
+document.querySelectorAll('.toast').forEach(function(t){
+var timer=setTimeout(hide,5200);
+function hide(){t.classList.add('toast-out');setTimeout(function(){t.remove();},320);}
+t.addEventListener('mouseenter',function(){clearTimeout(timer);});
+t.addEventListener('mouseleave',function(){timer=setTimeout(hide,2200);});
+var x=t.querySelector('.toast-x');if(x)x.addEventListener('click',function(){clearTimeout(timer);hide();});
+});
+})();

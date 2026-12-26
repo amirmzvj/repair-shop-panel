@@ -1,11 +1,13 @@
 {% extends "orders/base.html" %}{% load fa static %}{% block title %}سفارش {{order.pk|fa}}{% endblock %}{% block content %}
 <a class="back" href="{% url 'order-list' %}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> بازگشت به سفارش‌ها</a>
 <section class="panel"><div class="row detail-head"><div class="grow"><h1 class="detail-title">سفارش #{{order.pk|fa}}</h1><div class="device">{{order.customer_name}}</div></div><span class="badge {{order.status}}">{{order.get_status_display}}</span></div>
-<ol class="progress {{order.status}}" aria-label="مرحله تعمیر"><li>دریافت</li><li>تعمیر</li><li>آماده</li><li>تحویل</li></ol><div class="kv"><span>شماره تماس</span><b><bdi>{{order.customer_phone|fa}}</bdi></b></div>
+<ol class="progress timeline" aria-label="مرحله تعمیر، مرحله {{step_pos|fa}} از ۴">{% for step in steps %}<li class="step {{step.state}}"{% if step.state == "current" %} aria-current="step"{% endif %}><span class="step-dot" aria-hidden="true">{% if step.state == "done" %}✓{% else %}{{step.pos|fa}}{% endif %}</span><span class="step-label">{{step.label}}</span></li>{% endfor %}</ol><div class="kv"><span>شماره تماس</span><b><bdi>{{order.customer_phone|fa}}</bdi></b></div>
 <div class="kv"><span>مدل گوشی</span><b><bdi>{{order.device}}</bdi></b></div>
 <div class="kv"><span>ایراد</span><b>{{order.issue}}</b></div>
+<div class="kv"><span>تاریخ ثبت</span><b>{{order.created_at|jalali}}</b></div>
+<div class="kv"><span>آخرین تغییر</span><b>{{order.updated_at|jalali}}</b></div>
 <div class="kv"><span>هزینه تقریبی</span><b>{{order.estimated_cost|toman}} تومان</b></div>
-<form class="status-form" method="post">
+{% if can_change %}<form class="status-form" method="post">
   {% csrf_token %}
   <label for="status">تغییر وضعیت</label>
   {% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
@@ -15,6 +17,6 @@
     </select>
     <button class="save status-save" type="submit">ذخیره وضعیت</button>
   </div>
-</form>
+</form>{% else %}<p class="viewer-note">نقش شما فقط مشاهده است.</p>{% endif %}
 </section>
 {% endblock %}{% block scripts %}<script src="{% static 'orders/ui.js' %}" defer></script>{% endblock %}

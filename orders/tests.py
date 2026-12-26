@@ -338,3 +338,56 @@ class EngineeringSkillsV16Tests(TestCase):
         self.assertNotContains(r,"accent-picker"); self.assertNotContains(r,"فقط سفارش‌های")
         r=self.client.get(reverse("order-list")+"?q=ر&partial=1")
         self.assertNotContains(r,"مریم کریمی")
+
+class SkillsV17Tests(TestCase):
+    """v17: jalali dates, toast, timeline, roles/permissions audit."""
+    def setUp(self):
+        self.w=Workshop.objects.create(name="تعمیرگاه آریا")
+        self.owner=User.objects.create_user("aria",password="x")
+        Profile.objects.create(user=self.owner,workshop=self.w,role="owner")
+        self.viewer=User.objects.create_user("watcher",password="x")
+        Profile.objects.create(user=self.viewer,workshop=self.w,role="viewer")
+        self.order=Order.objects.create(workshop=self.w,customer_name="علی رضایی",customer_phone="09120000001",device="Galaxy A54",issue="صفحه",status="repairing")
+    def test_jalali_conversion_known_dates(self):
+        from .templatetags.fa import _gregorian_to_jalali as g
+        self.assertEqual(g(2024,3,20),(1403,1,1))
+        self.assertEqual(g(2026,12,26),(1405,10,5))
+        self.assertEqual(g(2025,3,20),(1403,12,30))  # leap Esfand
+    def test_jalali_date_shown_on_card_and_detail(self):
+        self.client.force_login(self.owner)
+        r=self.client.get(reverse("order-list"))
+        self.assertContains(r,"۱۴۰")  # Jalali year, Persian digits
+        r=self.client.get(reverse("order-detail",args=[self.order.pk]))
+        self.assertContains(r,"تاریخ ثبت")
+    def test_status_save_shows_toast(self):
+        self.client.force_login(self.owner)
+        r=self.client.post(reverse("order-detail",args=[self.order.pk]),{"status":"ready"},follow=True)
+        self.assertContains(r,"toast")
+        self.assertContains(r,"آماده تحویل")
+        self.order.refresh_from_db(); self.assertEqual(self.order.status,"ready")
+    def test_timeline_marks_current_step(self):
+        self.client.force_login(self.owner)
+        r=self.client.get(reverse("order-detail",args=[self.order.pk]))
+        self.assertContains(r,'aria-current="step"')
+        self.assertContains(r,"step done")
+        self.assertContains(r,"تحویل‌شده")
+    def test_viewer_cannot_change_status(self):
+        self.client.force_login(self.viewer)
+        r=self.client.get(reverse("order-detail",args=[self.order.pk]))
+        self.assertNotContains(r,"ذخیره وضعیت")
+        r=self.client.post(reverse("order-detail",args=[self.order.pk]),{"status":"ready"})
+        self.assertEqual(r.status_code,403)
+        self.order.refresh_from_db(); self.assertEqual(self.order.status,"repairing")
+    def test_user_without_workshop_gets_403_not_500(self):
+        lonely=User.objects.create_user("lonely",password="x")
+        self.client.force_login(lonely)
+        self.assertEqual(self.client.get(reverse("order-list")).status_code,403)
+    def test_superuser_gets_no_cross_workshop_access(self):
+        admin=User.objects.create_superuser("root",password="x")
+        self.client.force_login(admin)
+        self.assertEqual(self.client.get(reverse("order-list")).status_code,403)
+    def test_spec_preserved_no_create_edit_or_color_controls(self):
+        self.client.force_login(self.owner)
+        r=self.client.get(reverse("order-list"))
+        for banned in ["سفارش جدید","ویرایش اطلاعات","accent","محدودیت در بک‌اند"]:
+            self.assertNotContains(r,banned)

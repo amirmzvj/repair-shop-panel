@@ -12,7 +12,7 @@ class Command(BaseCommand):
             w,_=Workshop.objects.get_or_create(name=wname)
             u,_=User.objects.get_or_create(username=username)
             u.set_password("demo12345"); u.save()
-            Profile.objects.get_or_create(user=u,workshop=w)
+            Profile.objects.get_or_create(user=u,workshop=w,defaults={"role":"owner"})
             for name,phone,device,issue,status,cost in orders:
                 Order.objects.get_or_create(workshop=w,customer_phone=phone,defaults=dict(customer_name=name,device=device,issue=issue,status=status,estimated_cost=cost))
         self.stdout.write(self.style.SUCCESS("Demo data ready: aria/demo12345 and pars/demo12345"))
