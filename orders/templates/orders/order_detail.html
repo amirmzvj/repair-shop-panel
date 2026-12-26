@@ -1,8 +1,8 @@
 {% extends "orders/base.html" %}{% load fa %}{% block title %}سفارش {{order.pk|fa}}{% endblock %}{% block content %}
-<a class="back" href="{% url 'order-list' %}">→ بازگشت به سفارش‌ها</a>
+<a class="back" href="{% url 'order-list' %}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> بازگشت به سفارش‌ها</a>
 <section class="panel"><div class="row detail-head"><div class="grow"><h1 style="margin:0">سفارش #{{order.pk|fa}}</h1><div class="device">{{order.customer_name}}</div></div><span class="badge {{order.status}}">{{order.get_status_display}}</span></div>
-<ol class="progress {{order.status}}" aria-label="مرحله تعمیر"><li>دریافت</li><li>تعمیر</li><li>آماده</li><li>تحویل</li></ol><div class="kv"><span>شماره تماس</span><b dir="ltr" style="text-align:right">{{order.customer_phone|fa}}</b></div>
-<div class="kv"><span>مدل گوشی</span><b dir="ltr" style="text-align:right">{{order.device}}</b></div>
+<ol class="progress {{order.status}}" aria-label="مرحله تعمیر"><li>دریافت</li><li>تعمیر</li><li>آماده</li><li>تحویل</li></ol><div class="kv"><span>شماره تماس</span><b><bdi>{{order.customer_phone|fa}}</bdi></b></div>
+<div class="kv"><span>مدل گوشی</span><b><bdi>{{order.device}}</bdi></b></div>
 <div class="kv"><span>ایراد</span><b>{{order.issue}}</b></div>
 <div class="kv"><span>هزینه تقریبی</span><b>{{order.estimated_cost|toman}} تومان</b></div>
 <form class="status-form" method="post">

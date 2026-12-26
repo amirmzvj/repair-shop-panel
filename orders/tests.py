@@ -153,3 +153,22 @@ class SkillsPassTests(TestCase):
         self.assertContains(r,'name="robots" content="noindex,nofollow"')
     def test_healthz(self):
         r=self.client.get(reverse("healthz")); self.assertEqual(r.status_code,200); self.assertEqual(r.json()["status"],"ok")
+
+class BeautySkillsTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth.models import User
+        from .models import Workshop,Profile,Order
+        w=Workshop.objects.create(name="تعمیرگاه آریا"); u=User.objects.create_user("aria2",password="x")
+        Profile.objects.create(user=u,workshop=w)
+        Order.objects.create(workshop=w,customer_name="زهرا",customer_phone="09120000001",device="Galaxy A54",issue="صفحه",status=Order.Status.READY)
+        self.client.force_login(u)
+    def test_svg_icons_brand_and_no_emoji_ui(self):
+        r=self.client.get(reverse("order-list")); html=r.content.decode()
+        self.assertContains(r,'class="brand-mark"'); self.assertContains(r,'class="bottom-nav"')
+        self.assertContains(r,'manifest.webmanifest')
+        for emoji in ["🔧","🪛","📱","🔔","✅"]:
+            self.assertNotIn(emoji,html)
+    def test_manifest_static_exists(self):
+        from django.contrib.staticfiles import finders
+        self.assertTrue(finders.find("orders/manifest.webmanifest"))
+        self.assertTrue(finders.find("orders/favicon.svg"))
